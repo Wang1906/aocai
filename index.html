@@ -2619,6 +2619,7 @@ function poolPred(e,type,i){
 
 /* ===== 回测引擎 ===== */
 function backtest(f){
+  if(!f||!f.id)return{rate:0,hit:0,tot:0,cur:0,curKind:null,max:0,last:null,hit50:0};
   const _c=BT_CACHE.get(f.id);if(_c)return _c;
   let tot=0,hit=0,cur=0,curKind=null,max=0,last=null;
   const seq=[];
@@ -3629,61 +3630,50 @@ function voteStats(t){
   pool.forEach(e=>{const p=poolPred(e,t,N);const k=p.show;vc[k]=(vc[k]||0)+1;});
   return {pool,vc,label:VOTE_PK==='A'?'池A(全历史口径)':'池B(近50期口径)'};
 }
+const VOTE_KILL={
+  xiao:(k,n)=>T[zod(n)]===k,
+  tou:(k,n)=>(Math.floor(n/10)+'头')===k,
+  wei:(k,n)=>((n%10)+'尾')===k,
+  hb:(k,n)=>HBX[hbOf(n)][0]===k,
+  bo:(k,n)=>['红波','绿波','蓝波'][bose(n)]===k,
+  hw:(k,n)=>WXX[wxOf(n)][0]+'行'===k,
+  ds:(k,n)=>['大单','大双','小单','小双'][dsOf(n)]===k,
+  he:(k,n)=>((n%10)+'合')===k,
+  duan:(k,n)=>(wdOf(n)+'段')===k
+};
 function renderVote(){
-  const pkName=VOTE_PK==='A'?'全历史(271期)口径':'近50期(222-272)口径';
-  let h='<div class="tip">'+curPeriod()+'期 综合投票（达标池·'+pkName+'）：仅统计各自达标池公式，票数最高为推荐杀项，票数从高到低排列。</div>';
-  const killSet=new Set();
-  VOTE_TYPES.forEach(([t,tn])=>{
-    const {pool,vc}=voteStats(t);
-    const entries=Object.entries(vc).sort((a,b)=>b[1]-a[1]);
-    if(entries.length===0)return;
-    const top=entries[0][0];
-    for(let n=1;n<=49;n++){
-      let killed=false;
-      if(t==='xiao'){killed=T[zod(n)]===top;}
-      else if(t==='tou'){killed=Math.floor(n/10)+'头'===top;}
-      else if(t==='wei'){killed=(n%10)+'尾'===top;}
-      else if(t==='hb'){killed=HBX[hbOf(n)][0]===top;}
-      else if(t==='bo'){killed=['红波','绿波','蓝波'][bose(n)]===top;}
-      else if(t==='hw'){killed=WXX[wxOf(n)][0]+'行'===top;}
-      else if(t==='ds'){killed=['大单','大双','小单','小双'][dsOf(n)]===top;}
-      else if(t==='he'){killed=(n%10)+'合'===top;}
-      else if(t==='duan'){killed=wdOf(n)+'段'===top;}
-      else if(t==='ma'){killed=String(n).padStart(2,'0')+'码'===top;}
-      if(killed)killSet.add(n);
-    }
-  });
-  // 加入杀二肖~五肖组合杀集
-  const xiaoPool=(POOLS.A.xiao||[]).filter(e=>e.hit>=255).sort((a,b)=>b.hit-a.hit);
-  [2,3,4,5].forEach(k=>{
-    const zSet=comboKillZ(xiaoPool,k,N);
-    for(let n=1;n<=49;n++){if(zSet.includes(zodIdx(n)))killSet.add(n);}
-  });
-  const remain=[];for(let n=1;n<=49;n++)if(!killSet.has(n))remain.push(n);
-  const remainStr=remain.map(n=>String(n).padStart(2,'0')).join('-');
-  h+='<div class="card" style="border:1px solid #27ae60"><h3>本期杀所有投票第一后剩余（'+remain.length+'码）</h3>';
-  h+='<p style="font-size:15px;font-weight:700;letter-spacing:1px;word-break:break-all;line-height:1.8">'+remainStr+'</p>';
-  h+='<button onclick="navigator.clipboard.writeText(\''+remainStr+'\').then(()=>this.textContent=\'已复制!\')" style="margin-top:6px;padding:6px 16px;background:#27ae60;color:#fff;border:none;border-radius:6px;cursor:pointer">复制号码</button>';
-  h+='</div>';
+  const pkName=VOTE_PK==='A'?'全历史池':'近50期池';
+  let h='<div class="tip">'+curPeriod()+'期 · 公式投票分布（'+pkName+'）。票数只代表公式库里有几条公式指向同一个杀项，<b>不代表更准</b>；同类杀项的胜率差异基本全部来自"杀几个码"。下面“池内”一列是在 271 期上筛出来的，含筛选偏差；用 272–345 期做样本外实测，各类都回落到理论值（杀一肖 92.0%、杀头 81.2%、杀尾 88.8%、杀半波 83.2%、杀行 80.6%、杀合 90.1%、杀段 87.4%、大单大双 76.7%、杀波 67.3%，全部在 ±2 点内）。</div>';
+  let sum='';
   VOTE_TYPES.forEach(([t,tn])=>{
     const {pool,vc,label}=voteStats(t);
-    const entries=Object.entries(vc).sort((a,b)=>b[1]-a[1]);
-    const max=entries.length?entries[0][1]:0;
-    h+='<div class="card"><h3>'+tn+'投票 <span class="muted">('+label+', '+pool.length+'条)</span></h3>';
-    if(entries.length===0){h+='<p class="muted">无符合条件公式</p></div>';return;}
-    h+='<div class="vote-rows">';
-    entries.forEach(([k,cnt])=>{
+    const entries=Object.entries(vc);
+    if(entries.length===0)return;
+    const rows=entries.map(([k,cnt])=>{
       let rates=[];
-      pool.forEach(e=>{try{const p=poolPred(e,t,N);if(p.show===k){rates.push(e.hit/(N-1)*100);}}catch(err){}});
-      const avgRate=rates.length?rates.reduce((a,b)=>a+b,0)/rates.length:0;
-      h+='<div class="vote-row'+(cnt===max?' on':'')+'"><span class="vk">'+k+'</span>'
-        +'<div class="vbar"><i style="width:'+(max?Math.round(cnt/max*100):0)+'%"></i></div>'
-        +'<span class="vc">'+cnt+'票</span>'
-        +'<span style="font-size:12px;color:#ffd700;margin-left:6px">'+avgRate.toFixed(1)+'%</span></div>';
+      pool.forEach(e=>{try{const p=poolPred(e,t,N);if(p.show===k){rates.push(e.hit/((VOTE_PK==='A'?271:50))*100);}}catch(err){}});
+      const avg=rates.length?rates.reduce((a,b)=>a+b,0)/rates.length:0;
+      let kc=0;
+      const f=VOTE_KILL[t];
+      if(f){for(let n=1;n<=49;n++){if(f(k,n))kc++;}}
+      const theo=100-(kc/49*100);
+      return {k,cnt,avg,theo,ex:avg-theo,kc};
+    }).sort((a,b)=>b.ex-a.ex);
+    const top=rows[0];
+    h+='<div class="card"><h3>'+tn+' <span class="muted">('+label+', '+pool.length+'条)</span></h3>';
+    h+='<div class="vote-rows">';
+    rows.forEach((r,ix)=>{
+      h+='<div class="vote-row'+(ix===0&&r.ex>2?' on':'')+'"><span class="vk">'+r.k+'</span>'
+        +'<div class="vbar"><i style="width:'+Math.round(r.cnt/top.cnt*100)+'%"></i></div>'
+        +'<span class="vc" style="color:#777">'+r.cnt+'票</span>'
+        +'<span style="font-size:12px;color:#8AA39A;margin-left:6px">'+r.kc+'码</span>'
+        +'<span style="font-size:12px;color:#ffd700;margin-left:6px">'+r.avg.toFixed(1)+'%</span>'
+        +'<span style="font-size:12px;color:'+(Math.abs(r.ex)>2?'#7CFC00':'#666')+';margin-left:6px">'+(r.ex>=0?'+':'')+r.ex.toFixed(1)+'</span></div>';
     });
     h+='</div></div>';
   });
-  h+='<p class="muted" style="margin-top:8px">口径：预测杀项不含特码即命中（与公式库一致）。金色=该投票项公式的平均历史胜率。</p>';
+  h+='<div class="card" style="border:1px solid #444"><h3>结论</h3><div style="font-size:13px;line-height:1.9">池内“超额”普遍 +4~+11 点，看着像稳赚，但那是<b>同一批 271 期数据筛出来的选择偏差</b>。换到没参与筛选的 272–345 期（74 期）重测，九类全部退回理论值，超额只剩 −1~+2 点，跟随机杀没区别。</div><p class="muted" style="margin-top:8px">所以这一页只能当“公式库分布”看：哪一项票多，只是写它的公式多，不能作为下注依据。</p></div>';
+  h+='<p class="muted" style="margin-top:8px">口径：预测杀项不含特码即命中。票数=公式条数，同一批公式的同源变体会重复计票。</p>';
   document.getElementById('voteList').innerHTML=h;
 }
 /* ===== 杀码助手 ===== */
@@ -3856,7 +3846,7 @@ function renderDrawHistory(){
   keys.forEach(k=>{
     const nums=DRAW[k].split(',').map(Number);
     const spec=nums[6];
-    const zod=numZodiac(spec);
+    const zod=T[ZMAP[spec]];
     h+='<div style="display:flex;justify-content:space-between;border-bottom:1px solid #222;padding:2px 0">';
     h+='<span style="color:#888">'+k.slice(4)+'期</span>';
     h+='<span>';
@@ -4104,134 +4094,7 @@ try{renderHome();}catch(e){}
 try{renderLib();}catch(e){}
 
 </script>
-<script>
-(function(){
-  try{
-    if(location.port!=='8737') return;
-    var K='ac_refresh_done';
-    if(sessionStorage.getItem(K)) return;
-    sessionStorage.setItem(K,'1');
-    var d=document.createElement('div');
-    d.style.cssText='position:fixed;top:10px;right:10px;z-index:99999;background:rgba(0,0,0,.75);color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;';
-    d.textContent='正在自动刷新最新数据…';
-    document.body.appendChild(d);
-    fetch(location.origin+'/refresh',{method:'POST'}).then(function(r){return r.json()}).then(function(j){
-      if(j&&j.ok){ location.reload(); }
-      else{ d.textContent='刷新失败，当前显示最近一次数据'; setTimeout(function(){d.remove()},3000); }
-    }).catch(function(){ d.textContent='网络异常，当前显示最近一次数据'; setTimeout(function(){d.remove()},3000); });
-  }catch(e){}
-})();
 
-// ===== 多公式融合杀肖计算 =====
-(function(){
-  try {
-    // 4个杀肖公式的计算函数
-    function killXiaoMy3(i) {
-      const d = dA(i-1);
-      const p5he = Math.floor(d[5]/10) + d[5]%10;
-      const p2t = Math.floor(d[2]/10);
-      return (p5he + p2t + 10) % 12;
-    }
-    function killXiaoMy4(i) {
-      const d = dA(i-1);
-      const p3bo = bose(d[3]);
-      const tw = d[6] % 10;
-      const p2t = Math.floor(d[2]/10);
-      return (p3bo + tw + p2t + 3) % 12;
-    }
-    function killXiaoMy5(i) {
-      const d = dA(i-1);
-      const p2bo = bose(d[2]);
-      const p5t = Math.floor(d[5]/10);
-      return (p2bo * 3 + p5t + 1) % 12;
-    }
-    function killXiaoMy6(i) {
-      if (i < 2) return -1;
-      const d1 = dA(i-1);
-      const d2 = dA(i-2);
-      const p0bo = bose(d1[0]);
-      const p3t = Math.floor(d2[3]/10);
-      return (p0bo + p3t + 7) % 12;
-    }
-    
-    const formulas = [
-      {name: 'my3', fn: killXiaoMy3},
-      {name: 'my4', fn: killXiaoMy4},
-      {name: 'my5', fn: killXiaoMy5},
-      {name: 'my6', fn: killXiaoMy6},
-    ];
-    
-    const curN = N - 1; // 当前期（索引）
-    const kills = {};
-    formulas.forEach(f => {
-      const k = f.fn(curN);
-      if (k >= 0) kills[f.name] = k;
-    });
-    
-    // 统计交集
-    const killCounts = {};
-    Object.values(kills).forEach(k => {
-      killCounts[k] = (killCounts[k] || 0) + 1;
-    });
-    
-    // 分类
-    const tripleKill = [];  // 三公式交集
-    const doubleKill = [];  // 两公式交集
-    const singleKill = [];  // 单公式
-    
-    Object.entries(killCounts).forEach(([z, cnt]) => {
-      z = parseInt(z);
-      if (cnt >= 3) tripleKill.push(z);
-      else if (cnt === 2) doubleKill.push(z);
-      else singleKill.push(z);
-    });
-    
-    // 生成HTML
-    let h = '';
-    
-    if (tripleKill.length > 0) {
-      h += '<div style="background:#ff4757;color:#fff;padding:10px;border-radius:8px;margin-bottom:8px;text-align:center">';
-      h += '<div style="font-size:16px;font-weight:bold">🔥 三公式交集·神级必杀</div>';
-      h += '<div style="font-size:20px;margin-top:4px">杀：' + tripleKill.map(z => T[z]).join('、') + '</div>';
-      h += '<div style="font-size:12px;opacity:0.9;margin-top:4px">历史100%胜率</div>';
-      h += '</div>';
-    }
-    
-    if (doubleKill.length > 0) {
-      h += '<div style="background:#ffa502;color:#fff;padding:10px;border-radius:8px;margin-bottom:8px;text-align:center">';
-      h += '<div style="font-size:15px;font-weight:bold">⚡ 两公式交集·高胜率必杀</div>';
-      h += '<div style="font-size:18px;margin-top:4px">杀：' + doubleKill.map(z => T[z]).join('、') + '</div>';
-      h += '<div style="font-size:12px;opacity:0.9;margin-top:4px">历史98%胜率</div>';
-      h += '</div>';
-    }
-    
-    // 全部杀掉的生肖
-    const allKilled = [...new Set(Object.values(kills))].sort((a,b)=>a-b);
-    const remainZodiac = [];
-    for (let z = 0; z < 12; z++) {
-      if (!allKilled.includes(z)) remainZodiac.push(z);
-    }
-    
-    h += '<div style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:12px;border-radius:8px;margin-top:10px">';
-    h += '<div style="font-size:14px;font-weight:bold;margin-bottom:8px">📊 并集筛选（4公式全杀）</div>';
-    h += '<div style="font-size:13px;opacity:0.95">历史平均杀 <b>3.4个</b> 生肖 ｜ 剩余 <b>8.6个</b> 生肖 ｜ 特肖命中率 <b>90.2%</b></div>';
-    h += '<div style="margin-top:8px;font-size:14px">本期杀：<b style="color:#ffd700">' + allKilled.map(z => T[z]).join('、') + '</b></div>';
-    h += '<div style="margin-top:6px;font-size:14px">剩余：<b style="color:#90EE90">' + remainZodiac.map(z => T[z]).join('、') + '</b></div>';
-    h += '</div>';
-    
-    // 各公式明细
-    h += '<div style="margin-top:10px;font-size:12px;color:#888">';
-    Object.entries(kills).forEach(([name, z]) => {
-      h += '<div>' + name + '：杀' + T[z] + '</div>';
-    });
-    h += '</div>';
-    
-    document.getElementById('fusionResult').innerHTML = h;
-  } catch(e) {
-    document.getElementById('fusionResult').innerHTML = '<div style="color:#999;text-align:center">计算出错：' + e.message + '</div>';
-  }
-})();
-</script>
 
 <script>
 try {
