@@ -3641,10 +3641,11 @@ const VOTE_KILL={
   he:(k,n)=>((n%10)+'合')===k,
   duan:(k,n)=>(wdOf(n)+'段')===k
 };
+let VOTE_SORT='cnt';
 function renderVote(){
   const pkName=VOTE_PK==='A'?'全历史池':'近50期池';
-  let h='<div class="tip">'+curPeriod()+'期 · 公式投票分布（'+pkName+'）。票数只代表公式库里有几条公式指向同一个杀项，<b>不代表更准</b>；同类杀项的胜率差异基本全部来自"杀几个码"。下面“池内”一列是在 271 期上筛出来的，含筛选偏差；用 272–345 期做样本外实测，各类都回落到理论值（杀一肖 92.0%、杀头 81.2%、杀尾 88.8%、杀半波 83.2%、杀行 80.6%、杀合 90.1%、杀段 87.4%、大单大双 76.7%、杀波 67.3%，全部在 ±2 点内）。</div>';
-  let sum='';
+  let h='<div class="tip">'+curPeriod()+'期 · 投票依据（'+pkName+'）。每一项的票数=公式库里有几条公式指向该杀项，"码数"=杀掉几个号，"池内"=这些公式在 271 期上的命中率，"超额"=池内−理论。</div>';
+  h+='<div class="seg-bt" style="display:flex;gap:8px;margin:10px 0"><button onclick="VOTE_SORT=\'cnt\';renderVote()" style="flex:1;padding:8px;border-radius:8px;border:1px solid #333;background:'+(VOTE_SORT==='cnt'?'#27ae60':'#1a1a1a')+';color:#fff;cursor:pointer">按票数</button><button onclick="VOTE_SORT=\'ex\';renderVote()" style="flex:1;padding:8px;border-radius:8px;border:1px solid #333;background:'+(VOTE_SORT==='ex'?'#27ae60':'#1a1a1a')+';color:#fff;cursor:pointer">按超额</button></div>';
   VOTE_TYPES.forEach(([t,tn])=>{
     const {pool,vc,label}=voteStats(t);
     const entries=Object.entries(vc);
@@ -3657,23 +3658,24 @@ function renderVote(){
       const f=VOTE_KILL[t];
       if(f){for(let n=1;n<=49;n++){if(f(k,n))kc++;}}
       const theo=100-(kc/49*100);
-      return {k,cnt,avg,theo,ex:avg-theo,kc};
-    }).sort((a,b)=>b.ex-a.ex);
-    const top=rows[0];
+      return {k,cnt,avg,theo,ex:avg-theo,kc,src:pool.filter(e=>{try{return poolPred(e,t,N).show===k;}catch(err){return false;}}).length};
+    });
+    rows.sort(VOTE_SORT==='cnt'?(a,b)=>b.cnt-a.cnt:(a,b)=>b.ex-a.ex);
+    const max=rows[0].cnt;
     h+='<div class="card"><h3>'+tn+' <span class="muted">('+label+', '+pool.length+'条)</span></h3>';
     h+='<div class="vote-rows">';
     rows.forEach((r,ix)=>{
-      h+='<div class="vote-row'+(ix===0&&r.ex>2?' on':'')+'"><span class="vk">'+r.k+'</span>'
-        +'<div class="vbar"><i style="width:'+Math.round(r.cnt/top.cnt*100)+'%"></i></div>'
-        +'<span class="vc" style="color:#777">'+r.cnt+'票</span>'
+      const on=(VOTE_SORT==='cnt'&&r.cnt===max)||(VOTE_SORT==='ex'&&ix===0);
+      h+='<div class="vote-row'+(on?' on':'')+'"><span class="vk">'+r.k+(on?' <span style="font-size:10px;color:#7CFC00">'+(VOTE_SORT==='cnt'?'第一':'超额最高')+'</span>':'')+'</span>'
+        +'<div class="vbar"><i style="width:'+Math.round(r.cnt/max*100)+'%"></i></div>'
+        +'<span class="vc">'+r.cnt+'票</span>'
         +'<span style="font-size:12px;color:#8AA39A;margin-left:6px">'+r.kc+'码</span>'
         +'<span style="font-size:12px;color:#ffd700;margin-left:6px">'+r.avg.toFixed(1)+'%</span>'
-        +'<span style="font-size:12px;color:'+(Math.abs(r.ex)>2?'#7CFC00':'#666')+';margin-left:6px">'+(r.ex>=0?'+':'')+r.ex.toFixed(1)+'</span></div>';
+        +'<span style="font-size:12px;color:'+(r.ex>=2?'#7CFC00':(r.ex<=-2?'#e74c3c':'#666'))+';margin-left:6px">'+(r.ex>=0?'+':'')+r.ex.toFixed(1)+'</span></div>';
     });
     h+='</div></div>';
   });
-  h+='<div class="card" style="border:1px solid #444"><h3>结论</h3><div style="font-size:13px;line-height:1.9">池内“超额”普遍 +4~+11 点，看着像稳赚，但那是<b>同一批 271 期数据筛出来的选择偏差</b>。换到没参与筛选的 272–345 期（74 期）重测，九类全部退回理论值，超额只剩 −1~+2 点，跟随机杀没区别。</div><p class="muted" style="margin-top:8px">所以这一页只能当“公式库分布”看：哪一项票多，只是写它的公式多，不能作为下注依据。</p></div>';
-  h+='<p class="muted" style="margin-top:8px">口径：预测杀项不含特码即命中。票数=公式条数，同一批公式的同源变体会重复计票。</p>';
+  h+='<p class="muted" style="margin-top:8px">口径：预测杀项不含特码即命中。"池内"在 271 期上筛出、含筛选偏差；同一批公式换到 272–345 期重测，九类超额都只剩 −1~+2 点。</p>';
   document.getElementById('voteList').innerHTML=h;
 }
 /* ===== 杀码助手 ===== */
