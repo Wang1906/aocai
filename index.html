@@ -1207,6 +1207,25 @@ window.addEventListener('load', ()=>{
       <p class="muted" style="margin-bottom:6px">当前遗漏 = 距最近一次开出已过的期数；绿色=上期刚开，蓝色=偏冷，紫色=超过平均遗漏。</p>
       <div class="ov-grid" id="ovGrid"></div>
     </div>
+    <div class="card">
+      <h3>挑码专属维度遗漏</h3>
+      <p class="muted" style="margin:4px 0 8px">这些维度只在挑码里有、原冷热页没统计；口径同上（跟随上方“特码 / 平码”切换）。数字=该组已多少期没开，绿色=上期刚开，紫色=接近历史最大遗漏。</p>
+      <div style="font-size:12px;color:var(--tx2);margin:0 0 2px">波色</div>
+      <div class="ov-grid" id="ovBo" style="grid-template-columns:repeat(3,1fr)"></div>
+      <div style="font-size:12px;color:var(--tx2);margin:10px 0 2px">七段</div>
+      <div class="ov-grid" id="ovDuan" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div style="font-size:12px;color:var(--tx2);margin:10px 0 2px">头数单双</div>
+      <div class="ov-grid" id="ovTds" style="grid-template-columns:repeat(5,1fr)"></div>
+      <div style="font-size:12px;color:var(--tx2);margin:10px 0 2px">合数</div>
+      <div class="ov-grid" id="ovHe" style="grid-template-columns:repeat(5,1fr)"></div>
+      <div style="font-size:12px;color:var(--tx2);margin:10px 0 2px">合单双</div>
+      <div class="ov-grid" id="ovHds" style="grid-template-columns:repeat(2,1fr)"></div>
+      <div style="font-size:12px;color:var(--tx2);margin:10px 0 2px">余七（6余）</div>
+      <div class="ov-grid" id="ovY7" style="grid-template-columns:repeat(3,1fr)"></div>
+      <div style="font-size:12px;color:var(--tx2);margin:10px 0 2px">余六（7余）</div>
+      <div class="ov-grid" id="ovY6" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div id="ovOtherBox"></div>
+    </div>
   </section>
   <section class="view" id="view-draw">
     <h2>开奖记录</h2>
@@ -3571,6 +3590,16 @@ function ovGroups(gens,mode){
   }
   return {cur,mx,avg:sum.map(v=>v/N)};
 }
+function drawGx(el,gens,mode){
+  const ov=ovGroups(gens,mode);
+  let hh='';
+  gens.forEach((g,k)=>{
+    const d=ov.cur[k];
+    const cls=d===0?'hot':(d>=ov.mx[k]*0.9?'ice':(d>ov.avg[k]?'cold':''));
+    hh+='<div class="ov-cell '+cls+'" title="历史最长 '+ov.mx[k]+' 期 · 平均 '+ov.avg[k].toFixed(1)+' 期"><div class="num">'+g.n+'</div><div class="gap">'+d+'期</div></div>';
+  });
+  document.getElementById(el).innerHTML=hh;
+}
 function zodOv(){
   const cur=Array(12).fill(0),mx=Array(12).fill(0),sum=Array(12).fill(0);
   for(let i=0;i<N;i++){
@@ -3637,6 +3666,18 @@ function renderHot(){
   const bsG=BOXES.find(b=>b.t==='波色单双').opts.filter(o=>!o.all);
   const dsG=BOXES.find(b=>b.t==='大小单双').opts.filter(o=>!o.all);
   drawG('ovBs',bsG);drawG('ovDs',dsG);
+  const bxG=t=>BOXES.find(b=>b.t===t).opts.filter(o=>!o.all);
+  drawGx('ovBo',bxG('波色'),HOT_MODE);drawGx('ovDuan',bxG('七段'),HOT_MODE);
+  drawGx('ovTds',bxG('头数单双'),HOT_MODE);drawGx('ovHe',bxG('合数'),HOT_MODE);
+  drawGx('ovHds',bxG('合单双'),HOT_MODE);drawGx('ovY7',bxG('余七'),HOT_MODE);
+  drawGx('ovY6',bxG('余六'),HOT_MODE);{
+    const OT=[['家禽 / 野兽',['家禽','野兽'],2],['笔画',['单笔','双笔'],2],['男肖 / 女肖',['女肖','男肖'],2],['吉美 / 凶丑',['吉美','凶丑'],2],['天肖 / 地肖',['天肖','地肖'],2],['阴 / 阳',['阴性','阳性'],2],['边 / 中',['白边','黑中'],2],['肖色',['红肖','蓝肖','绿肖'],3],['琴棋书画',['琴','棋','书','画'],4],['五福肖',['五福肖'],1]];
+    const pool=bxG('其他');
+    let oh='';
+    OT.forEach((t,k)=>{oh+='<div style="font-size:12px;color:var(--tx2);margin:10px 0 2px">'+t[0]+'</div><div class="ov-grid" id="ovOt'+k+'" style="grid-template-columns:repeat('+t[2]+',1fr)"></div>';});
+    document.getElementById('ovOtherBox').innerHTML=oh;
+    OT.forEach((t,k)=>drawGx('ovOt'+k,pool.filter(o=>t[1].includes(o.n)),HOT_MODE));
+  }
   const {cur,mx,avg}=ovStat(HOT_MODE);
   let g='';
   for(let n=1;n<=49;n++){
