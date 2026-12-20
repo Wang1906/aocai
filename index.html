@@ -1152,11 +1152,7 @@ window.addEventListener('load', ()=>{
     </section>
   <!-- ===== 视图：投票 ===== -->
   <section class="view" id="view-vote">
-    <h2>胜率投票</h2>
-    <div class="seg" id="voteSeg">
-      <div class="seg-btn on" data-p="A">按胜率</div>
-      <div class="seg-btn" data-p="B">按近50期</div>
-    </div>
+    <h2>公式投票</h2>
     <div id="voteList"></div>
   </section>
   <!-- ===== 视图：冷热/遗漏 ===== -->
@@ -1211,8 +1207,17 @@ window.addEventListener('load', ()=>{
       <p class="muted" style="margin-bottom:6px">当前遗漏 = 距最近一次开出已过的期数；绿色=上期刚开，蓝色=偏冷，紫色=超过平均遗漏。</p>
       <div class="ov-grid" id="ovGrid"></div>
     </div>
-    <div class="card" style="margin-top:10px">
-      <h3>最近开奖记录</h3>
+  </section>
+  <section class="view" id="view-draw">
+    <h2>开奖记录</h2>
+    <div class="card">
+      <div class="seg" id="drawCntSeg">
+        <div class="seg-btn on" data-n="30">近30期</div>
+        <div class="seg-btn" data-n="60">近60期</div>
+        <div class="seg-btn" data-n="120">近120期</div>
+        <div class="seg-btn" data-n="354">全部</div>
+      </div>
+      <p class="muted" style="margin:6px 0 4px">灰=平码，红=特码；右侧为该期特码的生肖与尾/门。</p>
       <div id="drawHistory" style="font-size:13px;line-height:2;color:#ccc"></div>
     </div>
   </section>
@@ -1314,6 +1319,9 @@ window.addEventListener('load', ()=>{
     </div>
     <div class="nav-item" data-v="hot">
       <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M5 19h14"/></svg>冷热
+    </div>
+    <div class="nav-item" data-v="draw">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>开奖
     </div>
   </div>
 </nav>
@@ -2933,7 +2941,7 @@ function svgTema(){
   return s+'</svg>';
 }
 /* ===== 挑码助手 ===== */
-const BOXES=[{"t":"生肖","opts":[{"n":"马","num":[1,13,25,37,49]},{"n":"蛇","num":[2,14,26,38]},{"n":"龙","num":[3,15,27,39]},{"n":"兔","num":[4,16,28,40]},{"n":"虎","num":[5,17,29,41]},{"n":"牛","num":[6,18,30,42]},{"n":"鼠","num":[7,19,31,43]},{"n":"猪","num":[8,20,32,44]},{"n":"狗","num":[9,21,33,45]},{"n":"鸡","num":[10,22,34,46]},{"n":"猴","num":[11,23,35,47]},{"n":"羊","num":[12,24,36,48]},{"n":"全选","all":true}]},{"t":"波色","opts":[{"n":"红","num":[1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46]},{"n":"绿","num":[5,6,11,16,17,21,22,27,28,32,33,38,39,43,44,49]},{"n":"蓝","num":[3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48]},{"n":"全选","all":true}]},{"t":"五行","opts":[{"n":"金","num":[4,5,12,13,26,27,34,35,42,43]},{"n":"木","num":[8,9,16,17,24,25,38,39,46,47]},{"n":"水","num":[1,14,15,22,23,30,31,44,45]},{"n":"火","num":[2,3,10,11,18,19,32,33,40,41,48,49]},{"n":"土","num":[6,7,20,21,28,29,36,37]},{"n":"全选","all":true}]},{"t":"大小单双","opts":[{"n":"大单","num":[25,27,29,31,33,35,37,39,41,43,45,47,49]},{"n":"小单","num":[1,3,5,7,9,11,13,15,17,19,21,23]},{"n":"大双","num":[26,28,30,32,34,36,38,40,42,44,46,48]},{"n":"小双","num":[2,4,6,8,10,12,14,16,18,20,22,24]},{"n":"全选","all":true}]},{"t":"波色单双","opts":[{"n":"红单","num":[1,7,13,19,23,29,35,45]},{"n":"红双","num":[2,8,12,18,24,30,34,40,46]},{"n":"绿单","num":[5,11,17,21,27,33,39,43,49]},{"n":"绿双","num":[6,16,22,28,32,38,44]},{"n":"蓝单","num":[3,9,15,25,31,37,41,47]},{"n":"蓝双","num":[4,10,14,20,26,36,42,48]},{"n":"全选","all":true}]},{"t":"七段","opts":[{"n":"1段","num":[1,2,3,4,5,6,7]},{"n":"2段","num":[8,9,10,11,12,13,14]},{"n":"3段","num":[15,16,17,18,19,20,21]},{"n":"4段","num":[22,23,24,25,26,27,28]},{"n":"5段","num":[29,30,31,32,33,34,35]},{"n":"6段","num":[36,37,38,39,40,41,42]},{"n":"7段","num":[43,44,45,46,47,48,49]},{"n":"全选","all":true}]},{"t":"五门","opts":[{"n":"1门","num":[1,2,3,4,5,6,7,8,9]},{"n":"2门","num":[10,11,12,13,14,15,16,17,18]},{"n":"3门","num":[19,20,21,22,23,24,25,26,27]},{"n":"4门","num":[28,29,30,31,32,33,34,35,36,37]},{"n":"5门","num":[38,39,40,41,42,43,44,45,46,47,48,49]},{"n":"全选","all":true}]},{"t":"头数","opts":[{"n":"0头","num":[1,2,3,4,5,6,7,8,9]},{"n":"1头","num":[10,11,12,13,14,15,16,17,18,19]},{"n":"2头","num":[20,21,22,23,24,25,26,27,28,29]},{"n":"3头","num":[30,31,32,33,34,35,36,37,38,39]},{"n":"4头","num":[40,41,42,43,44,45,46,47,48,49]},{"n":"全选","all":true}]},{"t":"头数单双","opts":[{"n":"0头单","num":[1,3,5,7,9]},{"n":"0头双","num":[2,4,6,8]},{"n":"1头单","num":[11,13,15,17,19]},{"n":"1头双","num":[10,12,14,16,18]},{"n":"2头单","num":[21,23,25,27,29]},{"n":"2头双","num":[20,22,24,26,28]},{"n":"3头单","num":[31,33,35,37,39]},{"n":"3头双","num":[30,32,34,36,38]},{"n":"4头单","num":[41,43,45,47,49]},{"n":"4头双","num":[40,42,44,46,48]},{"n":"全选","all":true}]},{"t":"尾数","opts":[{"n":"0尾","num":[10,20,30,40]},{"n":"1尾","num":[1,11,21,31,41]},{"n":"2尾","num":[2,12,22,32,42]},{"n":"3尾","num":[3,13,23,33,43]},{"n":"4尾","num":[4,14,24,34,44]},{"n":"5尾","num":[5,15,25,35,45]},{"n":"6尾","num":[6,16,26,36,46]},{"n":"7尾","num":[7,17,27,37,47]},{"n":"8尾","num":[8,18,28,38,48]},{"n":"9尾","num":[9,19,29,39,49]},{"n":"全选","all":true}]},{"t":"合数","opts":[{"n":"合01","num":[1,10]},{"n":"合02","num":[2,11,20]},{"n":"合03","num":[3,12,21,30]},{"n":"合04","num":[4,13,22,31,40]},{"n":"合05","num":[5,14,23,32,41]},{"n":"合06","num":[6,15,24,33,42]},{"n":"合07","num":[7,16,25,34,43]},{"n":"合08","num":[8,17,26,35,44]},{"n":"合09","num":[9,18,27,36,45]},{"n":"合10","num":[19,28,37,46]},{"n":"合11","num":[29,38,47]},{"n":"合12","num":[39,48]},{"n":"合13","num":[49]},{"n":"全选","all":true}]},{"t":"合单双","opts":[{"n":"合单","num":[1,3,5,7,9,10,12,14,16,18,21,23,25,27,29,30,32,34,36,38,41,43,45,47,49]},{"n":"合双","num":[2,4,6,8,11,13,15,17,19,20,22,24,26,28,31,33,35,37,39,40,42,44,46,48]},{"n":"全选","all":true}]},{"t":"余七","opts":[{"n":"6余0","num":[6,12,18,24,30,36,42,48]},{"n":"6余1","num":[1,7,13,19,25,31,37,43,49]},{"n":"6余2","num":[2,8,14,20,26,32,38,44]},{"n":"6余3","num":[3,9,15,21,27,33,39,45]},{"n":"6余4","num":[4,10,16,22,28,34,40,46]},{"n":"6余5","num":[5,11,17,23,29,35,41,47]},{"n":"全选","all":true}]},{"t":"余六","opts":[{"n":"7余0","num":[7,14,21,28,35,42,49]},{"n":"7余1","num":[1,8,15,22,29,36,43]},{"n":"7余2","num":[2,9,16,23,30,37,44]},{"n":"7余3","num":[3,10,17,24,31,38,45]},{"n":"7余4","num":[4,11,18,25,32,39,46]},{"n":"7余5","num":[5,12,19,26,33,40,47]},{"n":"7余6","num":[6,13,20,27,34,41,48]},{"n":"全选","all":true}]},{"t":"其他","opts":[{"n":"家禽","num":[1,6,8,9,10,12,13,18,20,21,22,24,25,30,32,33,34,36,37,42,44,45,46,48,49]},{"n":"野兽","num":[2,3,4,5,7,11,14,15,16,17,19,23,26,27,28,29,31,35,38,39,40,41,43,47]},{"n":"单笔","num":[1,2,6,7,9,12,13,14,18,19,21,24,25,26,30,31,33,36,37,38,42,43,45,48,49]},{"n":"双笔","num":[3,4,5,8,10,11,15,16,17,20,22,23,27,28,29,32,34,35,39,40,41,44,46,47]},{"n":"女肖","num":[2,4,8,10,12,14,16,20,22,24,26,28,32,34,36,38,40,44,46,48]},{"n":"男肖","num":[1,3,5,6,7,9,11,13,15,17,18,19,21,23,25,27,29,30,31,33,35,37,39,41,42,43,45,47,49]},{"n":"吉美","num":[1,2,3,9,11,12,13,14,15,21,23,24,25,26,27,33,35,36,37,38,39,45,47,48,49]},{"n":"凶丑","num":[4,5,6,7,8,10,16,17,18,19,20,22,28,29,30,31,32,34,40,41,42,43,44,46]},{"n":"天肖","num":[1,3,4,6,8,11,13,15,16,18,20,23,25,27,28,30,32,35,37,39,40,42,44,47,49]},{"n":"地肖","num":[2,5,7,9,10,12,14,17,19,21,22,24,26,29,31,33,34,36,38,41,43,45,46,48]},{"n":"阴性","num":[1,2,3,7,8,9,13,14,15,19,20,21,25,26,27,31,32,33,37,38,39,43,44,45,49]},{"n":"阳性","num":[4,5,6,10,11,12,16,17,18,22,23,24,28,29,30,34,35,36,40,41,42,46,47,48]},{"n":"白边","num":[4,5,6,7,8,9,16,17,18,19,20,21,28,29,30,31,32,33,40,41,42,43,44,45]},{"n":"黑中","num":[1,2,3,10,11,12,13,14,15,22,23,24,25,26,27,34,35,36,37,38,39,46,47,48,49]},{"n":"红肖","num":[3,6,9,12,15,18,21,24,27,30,33,36,39,42,45,48]},{"n":"蓝肖","num":[1,4,7,10,13,16,19,22,25,28,31,34,37,40,43,46,49]},{"n":"绿肖","num":[2,5,8,11,14,17,20,23,26,29,32,35,38,41,44,47]},{"n":"琴","num":[1,3,9,13,15,21,25,27,33,37,39,45,49]},{"n":"棋","num":[5,6,8,17,18,20,29,30,32,41,42,44]},{"n":"书","num":[2,4,12,14,16,24,26,28,36,38,40,48]},{"n":"画","num":[7,10,11,19,22,23,31,34,35,43,46,47]},{"n":"五福肖","num":[1,3,4,6,10,13,15,16,18,22,25,27,28,30,34,37,39,40,42,46,49]}]}];
+const BOXES=[{"t":"生肖","opts":[{"n":"马","num":[1,13,25,37,49]},{"n":"蛇","num":[2,14,26,38]},{"n":"龙","num":[3,15,27,39]},{"n":"兔","num":[4,16,28,40]},{"n":"虎","num":[5,17,29,41]},{"n":"牛","num":[6,18,30,42]},{"n":"鼠","num":[7,19,31,43]},{"n":"猪","num":[8,20,32,44]},{"n":"狗","num":[9,21,33,45]},{"n":"鸡","num":[10,22,34,46]},{"n":"猴","num":[11,23,35,47]},{"n":"羊","num":[12,24,36,48]},{"n":"全选","all":true}]},{"t":"波色","opts":[{"n":"红","num":[1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46]},{"n":"绿","num":[5,6,11,16,17,21,22,27,28,32,33,38,39,43,44,49]},{"n":"蓝","num":[3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48]},{"n":"全选","all":true}]},{"t":"五行","opts":[{"n":"金","num":[4,5,12,13,26,27,34,35,42,43]},{"n":"木","num":[8,9,16,17,24,25,38,39,46,47]},{"n":"水","num":[1,14,15,22,23,30,31,44,45]},{"n":"火","num":[2,3,10,11,18,19,32,33,40,41,48,49]},{"n":"土","num":[6,7,20,21,28,29,36,37]},{"n":"全选","all":true}]},{"t":"大小单双","opts":[{"n":"大单","num":[25,27,29,31,33,35,37,39,41,43,45,47,49]},{"n":"小单","num":[1,3,5,7,9,11,13,15,17,19,21,23]},{"n":"大双","num":[26,28,30,32,34,36,38,40,42,44,46,48]},{"n":"小双","num":[2,4,6,8,10,12,14,16,18,20,22,24]},{"n":"全选","all":true}]},{"t":"波色单双","opts":[{"n":"红单","num":[1,7,13,19,23,29,35,45]},{"n":"红双","num":[2,8,12,18,24,30,34,40,46]},{"n":"绿单","num":[5,11,17,21,27,33,39,43,49]},{"n":"绿双","num":[6,16,22,28,32,38,44]},{"n":"蓝单","num":[3,9,15,25,31,37,41,47]},{"n":"蓝双","num":[4,10,14,20,26,36,42,48]},{"n":"全选","all":true}]},{"t":"七段","opts":[{"n":"1段","num":[1,2,3,4,5,6,7]},{"n":"2段","num":[8,9,10,11,12,13,14]},{"n":"3段","num":[15,16,17,18,19,20,21]},{"n":"4段","num":[22,23,24,25,26,27,28]},{"n":"5段","num":[29,30,31,32,33,34,35]},{"n":"6段","num":[36,37,38,39,40,41,42]},{"n":"7段","num":[43,44,45,46,47,48,49]},{"n":"全选","all":true}]},{"t":"五门","opts":[{"n":"1门","num":[1,2,3,4,5,6,7,8,9,10]},{"n":"2门","num":[11,12,13,14,15,16,17,18,19,20]},{"n":"3门","num":[21,22,23,24,25,26,27,28,29,30]},{"n":"4门","num":[31,32,33,34,35,36,37,38,39,40]},{"n":"5门","num":[41,42,43,44,45,46,47,48,49]},{"n":"全选","all":true}]},{"t":"头数","opts":[{"n":"0头","num":[1,2,3,4,5,6,7,8,9]},{"n":"1头","num":[10,11,12,13,14,15,16,17,18,19]},{"n":"2头","num":[20,21,22,23,24,25,26,27,28,29]},{"n":"3头","num":[30,31,32,33,34,35,36,37,38,39]},{"n":"4头","num":[40,41,42,43,44,45,46,47,48,49]},{"n":"全选","all":true}]},{"t":"头数单双","opts":[{"n":"0头单","num":[1,3,5,7,9]},{"n":"0头双","num":[2,4,6,8]},{"n":"1头单","num":[11,13,15,17,19]},{"n":"1头双","num":[10,12,14,16,18]},{"n":"2头单","num":[21,23,25,27,29]},{"n":"2头双","num":[20,22,24,26,28]},{"n":"3头单","num":[31,33,35,37,39]},{"n":"3头双","num":[30,32,34,36,38]},{"n":"4头单","num":[41,43,45,47,49]},{"n":"4头双","num":[40,42,44,46,48]},{"n":"全选","all":true}]},{"t":"尾数","opts":[{"n":"0尾","num":[10,20,30,40]},{"n":"1尾","num":[1,11,21,31,41]},{"n":"2尾","num":[2,12,22,32,42]},{"n":"3尾","num":[3,13,23,33,43]},{"n":"4尾","num":[4,14,24,34,44]},{"n":"5尾","num":[5,15,25,35,45]},{"n":"6尾","num":[6,16,26,36,46]},{"n":"7尾","num":[7,17,27,37,47]},{"n":"8尾","num":[8,18,28,38,48]},{"n":"9尾","num":[9,19,29,39,49]},{"n":"全选","all":true}]},{"t":"合数","opts":[{"n":"合01","num":[1,10]},{"n":"合02","num":[2,11,20]},{"n":"合03","num":[3,12,21,30]},{"n":"合04","num":[4,13,22,31,40]},{"n":"合05","num":[5,14,23,32,41]},{"n":"合06","num":[6,15,24,33,42]},{"n":"合07","num":[7,16,25,34,43]},{"n":"合08","num":[8,17,26,35,44]},{"n":"合09","num":[9,18,27,36,45]},{"n":"合10","num":[19,28,37,46]},{"n":"合11","num":[29,38,47]},{"n":"合12","num":[39,48]},{"n":"合13","num":[49]},{"n":"全选","all":true}]},{"t":"合单双","opts":[{"n":"合单","num":[1,3,5,7,9,10,12,14,16,18,21,23,25,27,29,30,32,34,36,38,41,43,45,47,49]},{"n":"合双","num":[2,4,6,8,11,13,15,17,19,20,22,24,26,28,31,33,35,37,39,40,42,44,46,48]},{"n":"全选","all":true}]},{"t":"余七","opts":[{"n":"6余0","num":[6,12,18,24,30,36,42,48]},{"n":"6余1","num":[1,7,13,19,25,31,37,43,49]},{"n":"6余2","num":[2,8,14,20,26,32,38,44]},{"n":"6余3","num":[3,9,15,21,27,33,39,45]},{"n":"6余4","num":[4,10,16,22,28,34,40,46]},{"n":"6余5","num":[5,11,17,23,29,35,41,47]},{"n":"全选","all":true}]},{"t":"余六","opts":[{"n":"7余0","num":[7,14,21,28,35,42,49]},{"n":"7余1","num":[1,8,15,22,29,36,43]},{"n":"7余2","num":[2,9,16,23,30,37,44]},{"n":"7余3","num":[3,10,17,24,31,38,45]},{"n":"7余4","num":[4,11,18,25,32,39,46]},{"n":"7余5","num":[5,12,19,26,33,40,47]},{"n":"7余6","num":[6,13,20,27,34,41,48]},{"n":"全选","all":true}]},{"t":"其他","opts":[{"n":"家禽","num":[1,6,8,9,10,12,13,18,20,21,22,24,25,30,32,33,34,36,37,42,44,45,46,48,49]},{"n":"野兽","num":[2,3,4,5,7,11,14,15,16,17,19,23,26,27,28,29,31,35,38,39,40,41,43,47]},{"n":"单笔","num":[1,2,6,7,9,12,13,14,18,19,21,24,25,26,30,31,33,36,37,38,42,43,45,48,49]},{"n":"双笔","num":[3,4,5,8,10,11,15,16,17,20,22,23,27,28,29,32,34,35,39,40,41,44,46,47]},{"n":"女肖","num":[2,4,8,10,12,14,16,20,22,24,26,28,32,34,36,38,40,44,46,48]},{"n":"男肖","num":[1,3,5,6,7,9,11,13,15,17,18,19,21,23,25,27,29,30,31,33,35,37,39,41,42,43,45,47,49]},{"n":"吉美","num":[1,2,3,9,11,12,13,14,15,21,23,24,25,26,27,33,35,36,37,38,39,45,47,48,49]},{"n":"凶丑","num":[4,5,6,7,8,10,16,17,18,19,20,22,28,29,30,31,32,34,40,41,42,43,44,46]},{"n":"天肖","num":[1,3,4,6,8,11,13,15,16,18,20,23,25,27,28,30,32,35,37,39,40,42,44,47,49]},{"n":"地肖","num":[2,5,7,9,10,12,14,17,19,21,22,24,26,29,31,33,34,36,38,41,43,45,46,48]},{"n":"阴性","num":[1,2,3,7,8,9,13,14,15,19,20,21,25,26,27,31,32,33,37,38,39,43,44,45,49]},{"n":"阳性","num":[4,5,6,10,11,12,16,17,18,22,23,24,28,29,30,34,35,36,40,41,42,46,47,48]},{"n":"白边","num":[4,5,6,7,8,9,16,17,18,19,20,21,28,29,30,31,32,33,40,41,42,43,44,45]},{"n":"黑中","num":[1,2,3,10,11,12,13,14,15,22,23,24,25,26,27,34,35,36,37,38,39,46,47,48,49]},{"n":"红肖","num":[3,6,9,12,15,18,21,24,27,30,33,36,39,42,45,48]},{"n":"蓝肖","num":[1,4,7,10,13,16,19,22,25,28,31,34,37,40,43,46,49]},{"n":"绿肖","num":[2,5,8,11,14,17,20,23,26,29,32,35,38,41,44,47]},{"n":"琴","num":[1,3,9,13,15,21,25,27,33,37,39,45,49]},{"n":"棋","num":[5,6,8,17,18,20,29,30,32,41,42,44]},{"n":"书","num":[2,4,12,14,16,24,26,28,36,38,40,48]},{"n":"画","num":[7,10,11,19,22,23,31,34,35,43,46,47]},{"n":"五福肖","num":[1,3,4,6,10,13,15,16,18,22,25,27,28,30,34,37,39,40,42,46,49]}]}];
 // 2026-11月必中特码表
 const BZ_TABLE={龙:[15,27],鼠:[7,19,31,43],牛:[30,42],兔:[4,16],鸡:[10,22,34],虎:[17,29,41],马:[1,13,25,37],猴:[11,23,47],猪:[20,32,44],狗:[9,21],羊:[24,36],蛇:[2,14,38]};
 const BZ_SET=new Set(Object.values(BZ_TABLE).flat());
@@ -3425,6 +3433,7 @@ function switchView(v){
   if(v==='bt')fillBtSel();
   if(v==='shici')renderShici();
   if(v==='vote')renderVote();
+  if(v==='draw')renderDrawHistory();
   if(v==='trend')renderTrend();
   if(v==='tm')renderTM();
   if(v==='sm')renderSM();
@@ -3644,10 +3653,10 @@ function renderHot(){
 const VOTE_TYPES=[['xiao','杀一肖'],['tou','杀头'],['wei','杀尾'],['hb','杀半波'],['bo','杀波'],['hw','杀行'],['ds','杀大单大双'],['he','杀合'],['duan','杀段']];
 let VOTE_PK='A';
 function voteStats(t){
-  const pool=(t==='ma')?MA_POOL:POOLS[VOTE_PK][t]||[];
+  const list=FORMULAS.filter(f=>normType(f.type)===t&&HIDDEN_TYPES.indexOf(f.type)<0);
   const vc={};
-  pool.forEach(e=>{const p=poolPred(e,t,N);const k=p.show;vc[k]=(vc[k]||0)+1;});
-  return {pool,vc,label:VOTE_PK==='A'?'池A(全历史口径)':'池B(近50期口径)'};
+  list.forEach(f=>{try{const p=f.fn(N);if(!p||p.show==null)return;String(p.show).split('、').forEach(k=>{if(k)vc[k]=(vc[k]||0)+1;});}catch(err){}});
+  return {pool:list,vc,label:'现行公式'};
 }
 const VOTE_KILL={
   xiao:(k,n)=>T[zod(n)]===k,
@@ -3655,46 +3664,38 @@ const VOTE_KILL={
   wei:(k,n)=>((n%10)+'尾')===k,
   hb:(k,n)=>HBX[hbOf(n)][0]===k,
   bo:(k,n)=>['红波','绿波','蓝波'][bose(n)]===k,
-  hw:(k,n)=>WXX[wxOf(n)][0]+'行'===k,
+  hw:(k,n)=>WXX[wxOf(n)][0]===String(k).replace('行',''),
   ds:(k,n)=>['大单','大双','小单','小双'][dsOf(n)]===k,
   he:(k,n)=>((n%10)+'合')===k,
   duan:(k,n)=>(wdOf(n)+'段')===k
 };
-let VOTE_SORT='cnt';
 function renderVote(){
-  const pkName=VOTE_PK==='A'?'全历史池':'近50期池';
-  let h='<div class="tip">'+curPeriod()+'期 · 投票依据（'+pkName+'）。每一项的票数=公式库里有几条公式指向该杀项，"码数"=杀掉几个号，"池内"=这些公式在 271 期上的命中率，"超额"=池内−理论。</div>';
-  h+='<div class="seg-bt" style="display:flex;gap:8px;margin:10px 0"><button onclick="VOTE_SORT=\'cnt\';renderVote()" style="flex:1;padding:8px;border-radius:8px;border:1px solid #333;background:'+(VOTE_SORT==='cnt'?'#27ae60':'#1a1a1a')+';color:#fff;cursor:pointer">按票数</button><button onclick="VOTE_SORT=\'ex\';renderVote()" style="flex:1;padding:8px;border-radius:8px;border:1px solid #333;background:'+(VOTE_SORT==='ex'?'#27ae60':'#1a1a1a')+';color:#fff;cursor:pointer">按超额</button></div>';
+  let h='<div class="tip">'+curPeriod()+'期 · 投票规则：只数现行公式库里指向该杀项的公式条数，已删除的公式不计；"码数"=该杀项杀掉的号数。</div>';
   VOTE_TYPES.forEach(([t,tn])=>{
-    const {pool,vc,label}=voteStats(t);
-    const entries=Object.entries(vc);
+    const st=voteStats(t);
+    const pool=st.pool;
+    const entries=Object.entries(st.vc);
     if(entries.length===0)return;
     const rows=entries.map(([k,cnt])=>{
-      let rates=[];
-      pool.forEach(e=>{try{const p=poolPred(e,t,N);if(p.show===k){rates.push(e.hit/((VOTE_PK==='A'?271:50))*100);}}catch(err){}});
-      const avg=rates.length?rates.reduce((a,b)=>a+b,0)/rates.length:0;
       let kc=0;
-      const f=VOTE_KILL[t];
-      if(f){for(let n=1;n<=49;n++){if(f(k,n))kc++;}}
-      const theo=100-(kc/49*100);
-      return {k,cnt,avg,theo,ex:avg-theo,kc,src:pool.filter(e=>{try{return poolPred(e,t,N).show===k;}catch(err){return false;}}).length};
+      const kf=VOTE_KILL[t];
+      if(kf){for(let n=1;n<=49;n++){if(kf(k,n))kc++;}}
+      return {k,cnt,kc};
     });
-    rows.sort(VOTE_SORT==='cnt'?(a,b)=>b.cnt-a.cnt:(a,b)=>b.ex-a.ex);
+    rows.sort((a,b)=>b.cnt-a.cnt||String(a.k).localeCompare(String(b.k),'zh'));
     const max=rows[0].cnt;
-    h+='<div class="card"><h3>'+tn+' <span class="muted">('+label+', '+pool.length+'条)</span></h3>';
+    h+='<div class="card"><h3>'+tn+' <span class="muted">(现行公式 '+pool.length+' 条)</span></h3>';
     h+='<div class="vote-rows">';
-    rows.forEach((r,ix)=>{
-      const on=(VOTE_SORT==='cnt'&&r.cnt===max)||(VOTE_SORT==='ex'&&ix===0);
-      h+='<div class="vote-row'+(on?' on':'')+'"><span class="vk">'+r.k+(on?' <span style="font-size:10px;color:#7CFC00">'+(VOTE_SORT==='cnt'?'第一':'超额最高')+'</span>':'')+'</span>'
+    rows.forEach((r)=>{
+      const on=(r.cnt===max);
+      h+='<div class="vote-row'+(on?' on':'')+'"><span class="vk">'+r.k+(on?' <span style="font-size:10px;color:#7CFC00">第一</span>':'')+'</span>'
         +'<div class="vbar"><i style="width:'+Math.round(r.cnt/max*100)+'%"></i></div>'
         +'<span class="vc">'+r.cnt+'票</span>'
-        +'<span style="font-size:12px;color:#8AA39A;margin-left:6px">'+r.kc+'码</span>'
-        +'<span style="font-size:12px;color:#ffd700;margin-left:6px">'+r.avg.toFixed(1)+'%</span>'
-        +'<span style="font-size:12px;color:'+(r.ex>=2?'#7CFC00':(r.ex<=-2?'#e74c3c':'#666'))+';margin-left:6px">'+(r.ex>=0?'+':'')+r.ex.toFixed(1)+'</span></div>';
+        +'<span style="font-size:12px;color:#8AA39A;margin-left:6px">'+r.kc+'码</span></div>';
     });
     h+='</div></div>';
   });
-  h+='<p class="muted" style="margin-top:8px">口径：预测杀项不含特码即命中。"池内"在 271 期上筛出、含筛选偏差；同一批公式换到 272–345 期重测，九类超额都只剩 −1~+2 点。</p>';
+  h+='<p class="muted" style="margin-top:8px">口径：票数=现行公式库中预测该杀项的公式条数（已删除的公式不参与），杀二肖按两肖各计 1 票；页面不再显示胜率。</p>';
   document.getElementById('voteList').innerHTML=h;
 }
 /* ===== 杀码助手 ===== */
@@ -3820,13 +3821,6 @@ document.querySelectorAll('#sortSeg,#sortSeg2').forEach(seg=>seg.addEventListene
   renderHome();renderLib();
   if(go&&typeof renderVote==='function')renderVote();
 }));
-const _vs=document.getElementById('voteSeg');
-if(_vs)_vs.addEventListener('click',e=>{
-  const b=e.target.closest('.seg-btn');if(!b)return;
-  VOTE_PK=b.dataset.p;
-  _vs.querySelectorAll('.seg-btn').forEach(x=>x.classList.toggle('on',x===b));
-  renderVote();
-});
 if(document.getElementById('trendSeg'))document.getElementById('trendSeg').addEventListener('click',e=>{
   const b=e.target.closest('.seg-btn');if(!b)return;
   TREND_K=b.dataset.k;
@@ -3859,26 +3853,39 @@ const _s=document.getElementById('syncTip');if(_s)_s.textContent='同步至'+rec
 renderHome();
 renderHot();
 renderDrawHistory();
+window.DRAW_CNT=window.DRAW_CNT||30;
 function renderDrawHistory(){
   const el=document.getElementById('drawHistory');
   if(!el)return;
-  const keys=Object.keys(DRAW).sort().reverse().slice(0,30);
+  const cnt=window.DRAW_CNT||30;
+  const n0=Math.max(0,DRAW.length-cnt);
   let h='';
-  keys.forEach(k=>{
-    const nums=DRAW[k].split(',').map(Number);
+  for(let i=DRAW.length-1;i>=n0;i--){
+    const row=DRAW[i];const sp=row.indexOf(':');
+    const pn=row.slice(0,sp),code=row.slice(sp+1);
+    const nums=code.split(',').map(Number);
     const spec=nums[6];
-    const zod=T[ZMAP[spec]];
-    h+='<div style="display:flex;justify-content:space-between;border-bottom:1px solid #222;padding:2px 0">';
-    h+='<span style="color:#888">'+k.slice(4)+'期</span>';
-    h+='<span>';
-    nums.slice(0,6).forEach(n=>{h+='<span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:#333;margin:0 2px;font-size:11px">'+pad2(n)+'</span>';});
-    h+='<span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:#c00;margin:0 2px;font-size:11px;color:#fff">'+pad2(spec)+'</span>';
+    const z=T[ZMAP[spec]];
+    const men=Math.floor((spec-1)/10)+1;
+    h+='<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #222;padding:3px 0">';
+    h+='<span style="color:#888;width:46px;flex:none">'+pn.slice(4)+'期</span>';
+    h+='<span style="flex:1">';
+    nums.slice(0,6).forEach(n=>{h+='<span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:#333;margin:0 1px;font-size:11px">'+pad2(n)+'</span>';});
+    h+='<span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:#c00;margin:0 1px 0 4px;font-size:11px;color:#fff">'+pad2(spec)+'</span>';
     h+='</span>';
-    h+='<span style="color:#f80">'+zod+'</span>';
+    h+='<span style="color:#f80;width:20px;flex:none;text-align:center">'+z+'</span>';
+    h+='<span style="color:#777;width:64px;flex:none;text-align:right;font-size:11px">'+(spec%10)+'尾·'+men+'门</span>';
     h+='</div>';
-  });
+  }
   el.innerHTML=h;
 }
+const _dcs=document.getElementById('drawCntSeg');
+if(_dcs)_dcs.addEventListener('click',e=>{
+  const b=e.target.closest('.seg-btn');if(!b)return;
+  window.DRAW_CNT=+b.dataset.n;
+  _dcs.querySelectorAll('.seg-btn').forEach(x=>x.classList.toggle('on',x===b));
+  renderDrawHistory();
+});
 /* 后台分片预计算回测缓存（约2-3秒内完成，完成后自动按真实胜率重排，首屏不卡） */
 (function(){
   let idx=0;
