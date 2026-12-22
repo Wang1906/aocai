@@ -2782,7 +2782,7 @@ function renderHome(){
       +'<div class="fname"><div class="n">'+poolTag(e)+poolExpr(e)+'</div><div class="d">挖掘·'+desc+'</div></div>'
       +'<div class="fpred"><div class="v">'+p.show+'</div><div class="l">'+typeName(t)+'预测</div></div>'
       +'<div class="fstat"><div class="rate">'+r+'%</div>'
-      +'<div class="badges"><span class="badge g">'+e.hit+'/'+POOL_TOT[pk]+'</span></div></div></div>';
+      +'<div class="badges"><span class="badge g">'+e.hit+'/'+(e.tot||POOL_TOT[pk])+'</span></div></div></div>';
   }).join('');
   document.getElementById('homeList').innerHTML=h;
   const _m=document.getElementById('homeMore');
@@ -2816,7 +2816,7 @@ function renderLib(){
       +'<div class="fname"><div class="n">['+typeName(t)+'] '+poolTag(e)+poolExpr(e)+'</div><div class="d">挖掘·'+desc+'</div></div>'
       +'<div class="fpred"><div class="v">'+p.show+'</div><div class="l">'+typeName(t)+'预测</div></div>'
       +'<div class="fstat"><div class="rate">'+r+'%</div>'
-      +'<div class="badges"><span class="badge g">'+e.hit+'/'+POOL_TOT[pk]+'</span></div></div></div>';
+      +'<div class="badges"><span class="badge g">'+e.hit+'/'+(e.tot||POOL_TOT[pk])+'</span></div></div></div>';
   }).join('');
   document.getElementById('libList').innerHTML=h;
   const _m=document.getElementById('libMore');
