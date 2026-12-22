@@ -2768,7 +2768,7 @@ function renderHome(){
   const pool=(t==='ma')?MA_POOL:(POOLS[pk][t]||[]);
   const items=[];
   sel.forEach(f=>items.push({k:'s',f,rate:backtest(f).rate}));
-  pool.forEach((e,ix)=>items.push({k:'p',e,ix,rate:poolRate(e,pk)}));
+  pool.forEach((e,ix)=>items.push({k:'p',e,ix,rate:(t==='ma'?maRate50(e):poolRate(e,pk))}));
   items.sort((a,b)=>b.rate-a.rate||(a.k==='p'?-1:1));
   const base=(listPage-1)*PAGE_SIZE;
   const page=items.slice(base,base+PAGE_SIZE);
@@ -2783,12 +2783,12 @@ function renderHome(){
         +'<div class="badges"><span class="badge g">'+st.hit+'/'+st.tot+'</span>'+badge+'</div></div></div>';
     }
     const e=it.e;const p=poolPred(e,t,N);const r=it.rate;
-    const desc=pk==='A'?'全历史1-'+N+'期达标 '+r+'%':'近50期('+(N-49)+'-'+N+')达标 '+r+'%';
+    const desc=(t==='ma')?('实时·近50期 '+maRate50(e)+'% ｜ 全历史 '+r+'%'):(pk==='A'?'全历史1-'+N+'期达标 '+r+'%':'近50期('+(N-49)+'-'+N+')达标 '+r+'%');
     return '<div class="frow" data-id="'+poolId(pk,t,it.ix)+'">'
       +'<div class="fname"><div class="n">'+poolTag(e)+poolExpr(e)+'</div><div class="d">挖掘·'+desc+'</div></div>'
       +'<div class="fpred"><div class="v">'+p.show+'</div><div class="l">'+typeName(t)+'预测</div></div>'
-      +'<div class="fstat"><div class="rate">'+r+'%</div>'
-      +'<div class="badges"><span class="badge g">'+e.hit+'/'+(e.tot||POOL_TOT[pk])+'</span></div></div></div>';
+      +'<div class="fstat"><div class="rate">'+(t==='ma'?maRate50(e)+'%':r+'%')+'</div>'
+      +'<div class="badges"><span class="badge g">'+((t==='ma')?(e.__h50+'/'+e.__n50):(e.hit+'/'+(e.tot||POOL_TOT[pk])))+'</span></div></div></div>';
   }).join('');
   document.getElementById('homeList').innerHTML=h;
   const _m=document.getElementById('homeMore');
@@ -2802,7 +2802,7 @@ function renderLib(){
   const pool=(t==='ma')?MA_POOL:(POOLS[pk][t]||[]);
   const items=[];
   sel.forEach(f=>items.push({k:'s',f,rate:backtest(f).rate}));
-  pool.forEach((e,ix)=>items.push({k:'p',e,ix,rate:poolRate(e,pk)}));
+  pool.forEach((e,ix)=>items.push({k:'p',e,ix,rate:(t==='ma'?maRate50(e):poolRate(e,pk))}));
   items.sort((a,b)=>b.rate-a.rate||(a.k==='p'?-1:1));
   const base=(listPage-1)*PAGE_SIZE;
   const page=items.slice(base,base+PAGE_SIZE);
@@ -2817,12 +2817,12 @@ function renderLib(){
         +'<div class="badges"><span class="badge g">'+st.hit+'/'+st.tot+'</span>'+badge+'</div></div></div>';
     }
     const e=it.e;const p=poolPred(e,t,N);const r=it.rate;
-    const desc=pk==='A'?'全历史1-'+N+'期达标 '+r+'%':'近50期('+(N-49)+'-'+N+')达标 '+r+'%';
+    const desc=(t==='ma')?('实时·近50期 '+maRate50(e)+'% ｜ 全历史 '+r+'%'):(pk==='A'?'全历史1-'+N+'期达标 '+r+'%':'近50期('+(N-49)+'-'+N+')达标 '+r+'%');
     return '<div class="frow" data-id="'+poolId(pk,t,it.ix)+'">'
       +'<div class="fname"><div class="n">['+typeName(t)+'] '+poolTag(e)+poolExpr(e)+'</div><div class="d">挖掘·'+desc+'</div></div>'
       +'<div class="fpred"><div class="v">'+p.show+'</div><div class="l">'+typeName(t)+'预测</div></div>'
-      +'<div class="fstat"><div class="rate">'+r+'%</div>'
-      +'<div class="badges"><span class="badge g">'+e.hit+'/'+(e.tot||POOL_TOT[pk])+'</span></div></div></div>';
+      +'<div class="fstat"><div class="rate">'+(t==='ma'?maRate50(e)+'%':r+'%')+'</div>'
+      +'<div class="badges"><span class="badge g">'+((t==='ma')?(e.__h50+'/'+e.__n50):(e.hit+'/'+(e.tot||POOL_TOT[pk])))+'</span></div></div></div>';
   }).join('');
   document.getElementById('libList').innerHTML=h;
   const _m=document.getElementById('libMore');
@@ -3729,22 +3729,30 @@ function fireVotes(i){
   }
   return v;
 }
-function fireStats(th){
-  if(FIRE_CACHE[th])return FIRE_CACHE[th];
-  let hit=0,kill=0,rem=0,run=0,maxRun=0;
-  for(let i=1;i<N;i++){
+function fireStats(th,win){
+  const key=th+':'+win;
+  if(FIRE_CACHE[key])return FIRE_CACHE[key];
+  const from=win?(Math.max(1,N-win)):1;
+  let hit=0,kill=0,rem=0,run=0,maxRun=0,n=0;
+  for(let i=from;i<N;i++){
     const v=fireVotes(i),killed=[];
-    for(let n=1;n<=49;n++)if(v[n]>=th)killed.push(n);
-    kill+=killed.length;rem+=49-killed.length;
+    for(let k=1;k<=49;k++)if(v[k]>=th)killed.push(k);
+    kill+=killed.length;rem+=49-killed.length;n++;
     if(killed.indexOf(tema(i))<0){hit++;run=0;}else{run++;if(run>maxRun)maxRun=run;}
   }
-  const T=N-1;
-  const r={rate:Math.round(hit/T*1000)/10,hit:hit,tot:T,kill:Math.round(kill/T*10)/10,rem:Math.round(rem/T*10)/10};
-  FIRE_CACHE[th]=r;return r;
+  const r={rate:Math.round(hit/n*1000)/10,hit:hit,tot:n,kill:Math.round(kill/n*10)/10,rem:Math.round(rem/n*10)/10,maxRun:maxRun};
+  FIRE_CACHE[key]=r;return r;
+}
+function maRate50(e){
+  if(e.__r50!=null)return e.__r50;
+  let h=0,n=0;
+  for(let i=Math.max(1,N-50);i<N;i++){ n++; if(poolPred(e,'ma',i).hit(tema(i)))h++; }
+  e.__h50=h;e.__n50=n;
+  const r=Math.round(h/n*1000)/10; e.__r50=r; return r;
 }
 function fireKill(th,i){
   const v=fireVotes(i),out=[];
-  for(let n=1;n<=49;n++)if(v[n]>=th)out.push(n);
+  for(let k=1;k<=49;k++)if(v[k]>=th)out.push(k);
   return out;
 }
 function renderFire(){
@@ -3754,33 +3762,31 @@ function renderFire(){
   const pe=document.getElementById('firePeriod');
   if(pe)pe.innerText=nx;
   const pad=n=>String(n).padStart(2,'0');
-  // 安全线：最小的、命中率≥90% 的票数线
-  let safe=null,cand=[];
-  for(let th=8;th<=24;th++){
-    const st=fireStats(th);
-    if(!safe&&st.rate>=90)safe=th;
-  }
+  // 安全线：以近50期命中率≥90% 为准（数据不足50期时退化为全历史）
+  let safe=null;
+  for(let th=8;th<=24;th++){ if(fireStats(th,50).rate>=90){safe=th;break;} }
   if(!safe)safe=24;
   const show=[safe,safe-1,safe+1].filter(t=>t>=2);
-  let h='';
+  let h='<div class="muted" style="font-size:11px;margin-bottom:6px">胜率按近50期滚动统计（实时），另附近10期与全历史对照</div>';
   show.forEach((th,ix)=>{
-    const st=fireStats(th),k=fireKill(th,N),on=ix===0;
+    const s50=fireStats(th,50),sAll=fireStats(th,0),s10=fireStats(th,10),k=fireKill(th,N),on=ix===0;
     h+='<div style="margin:8px 0;padding:10px;border-radius:8px;'+(on?'background:rgba(46,204,113,.12);border:1px solid #2ecc71':'border:1px solid rgba(255,255,255,.12)')+'">'
       +'<div style="font-weight:700;color:'+(on?'#2ecc71':'#e6e6e6')+';font-size:13px">'
       +(on?'★ 安全线 ':'备选 ')+th+' 票线'
-      +'<span class="muted" style="font-weight:400"> ｜ 历史 '+st.hit+'/'+st.tot+' = '+st.rate+'% ｜ 均杀 '+st.kill+' 码、剩 '+st.rem+' 码</span></div>'
+      +'<span class="muted" style="font-weight:400"> ｜ 近50期 '+s50.hit+'/'+s50.tot+' = <b>'+s50.rate+'%</b>'
+      +' ｜ 近10期 '+s10.rate+'% ｜ 全历史 '+sAll.rate+'%</span></div>'
       +'<div style="margin-top:6px;font-size:13px">杀：<b>'+(k.length?k.map(pad).join(' '):'（无）')+'</b>'
       +'<span class="muted">（'+k.length+' 码 → 剩 '+(49-k.length)+' 码）</span></div></div>';
   });
   const v=fireVotes(N),rows=[];
   for(let n=1;n<=49;n++)rows.push([n,v[n]]);
   rows.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
-  const top=rows.filter(r=>r[1]>=Math.max(4,safe-2));
-  h+='<div style="margin-top:10px;font-size:12px;color:var(--tx2)">本期票数 ≥'+(Math.max(4,safe-2))+' 的号（'+top.length+' 个）：</div>';
+  const lim=Math.max(4,safe-2),top=rows.filter(r=>r[1]>=lim);
+  h+='<div style="margin-top:10px;font-size:12px;color:var(--tx2)">本期票数 ≥'+lim+' 的号（'+top.length+' 个）：</div>';
   h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'
     +top.map(r=>'<span style="padding:3px 8px;border-radius:6px;font-size:12px;background:'+(r[1]>=safe?'rgba(46,204,113,.18)':(r[1]>=safe-1?'rgba(240,192,64,.15)':'rgba(255,255,255,.08)'))+';color:#fff">'+pad(r[0])+'<span class="muted">·'+r[1]+'票</span></span>').join('')
     +'</div>';
-  h+='<p class="muted" style="margin:10px 0 0;font-size:11px">口径：池内 '+MA_POOL.length+' 条（已剔除胜率低于随机基准 98% 的公式），票数=当期指向同一号码的条数；安全线取“首个命中率≥90%”的票数档，随数据自动重算。</p>';
+  h+='<p class="muted" style="margin:10px 0 0;font-size:11px">口径：池内 '+MA_POOL.length+' 条（已剔除胜率低于随机基准 98% 的公式），票数=当期指向同一号码的条数；安全线取“近50期累计命中率≥90%”的最小票数档，每期自动重算。</p>';
   body.innerHTML=h;
 }
 function renderVote(){
