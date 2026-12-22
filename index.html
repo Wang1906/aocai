@@ -1154,6 +1154,11 @@ window.addEventListener('load', ()=>{
   <!-- ===== 视图：投票 ===== -->
   <section class="view" id="view-vote">
     <h2>公式投票</h2>
+    <div class="card" id="fireCard">
+      <h3>🧯 杀码集火 · 第<span id="firePeriod">--</span>期</h3>
+      <p class="muted" style="margin:4px 0 8px">547 条杀码公式各自只杀 1 个号，按“同一个号被多少条公式集火”分档。命中=特码没落在被杀号里。</p>
+      <div id="fireBody"><p class="muted">计算中…</p></div>
+    </div>
     <div id="voteList"></div>
   </section>
   <!-- ===== 视图：冷热/遗漏 ===== -->
@@ -3714,7 +3719,68 @@ const VOTE_KILL={
   he:(k,n)=>((n%10)+'合')===k,
   duan:(k,n)=>(wdOf(n)+'段')===k
 };
+const FIRE_CACHE={};
+function fireVotes(i){
+  const v=new Array(50).fill(0);
+  for(let k=0;k<MA_POOL.length;k++){
+    const n=poolPred(MA_POOL[k],'ma',i).v;
+    if(n>=1&&n<=49)v[n]++;
+  }
+  return v;
+}
+function fireStats(th){
+  if(FIRE_CACHE[th])return FIRE_CACHE[th];
+  let hit=0,kill=0,rem=0,run=0,maxRun=0;
+  for(let i=1;i<N;i++){
+    const v=fireVotes(i),killed=[];
+    for(let n=1;n<=49;n++)if(v[n]>=th)killed.push(n);
+    kill+=killed.length;rem+=49-killed.length;
+    if(killed.indexOf(tema(i))<0){hit++;run=0;}else{run++;if(run>maxRun)maxRun=run;}
+  }
+  const T=N-1;
+  const r={rate:Math.round(hit/T*1000)/10,hit:hit,tot:T,kill:Math.round(kill/T*10)/10,rem:Math.round(rem/T*10)/10};
+  FIRE_CACHE[th]=r;return r;
+}
+function fireKill(th,i){
+  const v=fireVotes(i),out=[];
+  for(let n=1;n<=49;n++)if(v[n]>=th)out.push(n);
+  return out;
+}
+function renderFire(){
+  const body=document.getElementById('fireBody');
+  if(!body)return;
+  const nx=(+DRAW[N-1].split(':')[0])+1;
+  const pe=document.getElementById('firePeriod');
+  if(pe)pe.innerText=nx;
+  const pad=n=>String(n).padStart(2,'0');
+  const lines=[16,15,17].map(th=>{
+    const st=fireStats(th),k=fireKill(th,N);
+    return {th:th,st:st,k:k};
+  });
+  let h='';
+  lines.forEach((o,ix)=>{
+    const on=ix===0;
+    h+='<div style="margin:8px 0;padding:10px;border-radius:8px;'+(on?'background:rgba(46,204,113,.12);border:1px solid #2ecc71':'border:1px solid rgba(255,255,255,.12)')+'">'
+      +'<div style="font-weight:700;color:'+(on?'#2ecc71':'#e6e6e6')+';font-size:13px">'
+      +(on?'★ 安全线 ':'备选 ')+o.th+' 票线'
+      +'<span class="muted" style="font-weight:400"> ｜ 历史 '+o.st.hit+'/'+o.st.tot+' = '+o.st.rate+'% ｜ 均杀 '+o.st.kill+' 码、剩 '+o.st.rem+' 码</span></div>'
+      +'<div style="margin-top:6px;font-size:13px">杀：<b>'+(o.k.length?o.k.map(pad).join(' '):'（无）')+'</b>'
+      +'<span class="muted">（'+o.k.length+' 码 → 剩 '+(49-o.k.length)+' 码）</span></div></div>';
+  });
+  // 当期票数排行
+  const v=fireVotes(N),rows=[];
+  for(let n=1;n<=49;n++)rows.push([n,v[n]]);
+  rows.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+  const top=rows.filter(r=>r[1]>=10);
+  h+='<div style="margin-top:10px;font-size:12px;color:var(--tx2)">本期票数 ≥10 的号（'+top.length+' 个）：</div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'
+    +top.map(r=>'<span style="padding:3px 8px;border-radius:6px;font-size:12px;background:'+(r[1]>=16?'rgba(46,204,113,.18)':(r[1]>=14?'rgba(240,192,64,.15)':'rgba(255,255,255,.08)'))+';color:#fff">'+pad(r[0])+'<span class="muted">·'+r[1]+'票</span></span>').join('')
+    +'</div>';
+  h+='<p class="muted" style="margin:10px 0 0;font-size:11px">口径：票数=547 条杀码公式当期指向同一号码的条数；特码票数中位数约 10-11 票，故 16 票以上才稳定在 90%+。</p>';
+  body.innerHTML=h;
+}
 function renderVote(){
+  renderFire();
   let h='<div class="tip">'+curPeriod()+'期 · 投票规则：只数现行公式库里指向该杀项的公式条数，已删除的公式不计；"码数"=该杀项杀掉的号数。</div>';
   VOTE_TYPES.forEach(([t,tn])=>{
     const st=voteStats(t);
