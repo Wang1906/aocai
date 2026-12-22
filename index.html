@@ -2707,7 +2707,7 @@ function fmtVal(p){
   return p.v+(p.kind==='tou'?'头':'尾');
 }
 let listPage=1;const PAGE_SIZE=30;let PREPARED=false;
-/* ===== 杀二肖~杀五肖（组合法：杀一肖达标池 TopM 公式，去重取前k个不同生肖，不足顺延） ===== */
+/* ===== 杀二肖/杀三肖（组合法：杀一肖达标池 TopM 公式，去重取前k个不同生肖，不足顺延） ===== */
 const XIAO_N_M={x2:[2,8],x3:[3,10]};
 const XIAO_N_BASE={2:83.3,3:75};
 const XIAO_N_NAMES={x2:'杀二肖',x3:'杀三肖'};
