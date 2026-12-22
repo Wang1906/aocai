@@ -197,8 +197,6 @@ h2{font-size:15px;margin-bottom:8px}
     <div class="chip on" data-t="xiao">杀一肖</div>
     <div class="chip" data-t="x2">杀二肖</div>
     <div class="chip" data-t="x3">杀三肖</div>
-    <div class="chip" data-t="x4">杀四肖</div>
-    <div class="chip" data-t="x5">杀五肖</div>
     <div class="chip" data-t="tou">杀头</div>
     <div class="chip" data-t="wei">杀尾</div>
     <div class="chip" data-t="hb">杀半波</div>
@@ -2692,7 +2690,7 @@ function streakLabel(st){return st.curKind?'连中'+st.cur:'连错'+st.cur;}
 let TYPE='xiao';
 let SORT='rate';
 function normType(t){return t==='wd'?'duan':t;}
-function typeName(t){return t==='xiao'||t==='Z'?'杀一肖':t==='x2'?'杀二肖':t==='x3'?'杀三肖':t==='x4'?'杀四肖':t==='x5'?'杀五肖':t==='tou'||t==='T'?'杀头':t==='wei'||t==='W'?'杀尾':t==='hb'||t==='HB'?'杀半波':t==='bo'||t==='BO'?'杀波':t==='hw'||t==='HW'?'杀行':t==='tsd'?'杀头单双':t==='ds'?'杀大单大双':t==='he'?'杀合':t==='duan'||t==='wd'?'杀段':t==='ma'?'杀码':t==='te1'?'特一肖':t==='te2'?'特二肖':t==='te3'?'特三肖':t==='te4'?'特四肖':t==='te5'?'特五肖':t==='te6'?'特六肖':t==='te7'?'特七肖':t==='wb'||t==='WB'?'杀位':'杀段';}
+function typeName(t){return t==='xiao'||t==='Z'?'杀一肖':t==='x2'?'杀二肖':t==='x3'?'杀三肖':t==='tou'||t==='T'?'杀头':t==='wei'||t==='W'?'杀尾':t==='hb'||t==='HB'?'杀半波':t==='bo'||t==='BO'?'杀波':t==='hw'||t==='HW'?'杀行':t==='tsd'?'杀头单双':t==='ds'?'杀大单大双':t==='he'?'杀合':t==='duan'||t==='wd'?'杀段':t==='ma'?'杀码':t==='te1'?'特一肖':t==='te2'?'特二肖':t==='te3'?'特三肖':t==='te4'?'特四肖':t==='te5'?'特五肖':t==='te6'?'特六肖':t==='te7'?'特七肖':t==='wb'||t==='WB'?'杀位':'杀段';}
 function sortFormulas(list){
   const scored=list.map(f=>({f,st:backtest(f)}));
   if(SORT==='hit50')scored.sort((a,b)=>b.st.hit50-a.st.hit50||b.st.rate-a.st.rate);
@@ -2710,9 +2708,9 @@ function fmtVal(p){
 }
 let listPage=1;const PAGE_SIZE=30;let PREPARED=false;
 /* ===== 杀二肖~杀五肖（组合法：杀一肖达标池 TopM 公式，去重取前k个不同生肖，不足顺延） ===== */
-const XIAO_N_M={x2:[2,8],x3:[3,10],x4:[4,15],x5:[5,20]};
-const XIAO_N_BASE={2:83.3,3:75,4:66.7,5:58.3};
-const XIAO_N_NAMES={x2:'杀二肖',x3:'杀三肖',x4:'杀四肖',x5:'杀五肖'};
+const XIAO_N_M={x2:[2,8],x3:[3,10]};
+const XIAO_N_BASE={2:83.3,3:75};
+const XIAO_N_NAMES={x2:'杀二肖',x3:'杀三肖'};
 function comboKillZ(pool,k,i){
   const seen=[];
   for(const e of pool){
@@ -2753,7 +2751,7 @@ function renderXiaoN(lib){
 }
 
 function renderHome(){
-  if(TYPE==='x2'||TYPE==='x3'||TYPE==='x4'||TYPE==='x5'){renderXiaoN(false);return;}
+  if(TYPE==='x2'||TYPE==='x3'){renderXiaoN(false);return;}
   const t=TYPE;
   const pk=SORT==='rate'?'A':'B';
   renderLastDraw();
@@ -2789,7 +2787,7 @@ function renderHome(){
   if(_m)_m.style.display=items.length>base+PAGE_SIZE?'block':'none';
 }
 function renderLib(){
-  if(TYPE==='x2'||TYPE==='x3'||TYPE==='x4'||TYPE==='x5'){renderXiaoN(true);return;}
+  if(TYPE==='x2'||TYPE==='x3'){renderXiaoN(true);return;}
   const t=TYPE;
   const pk=SORT==='rate'?'A':'B';
   const sel=FORMULAS.filter(f=>normType(f.type)===t&&!HIDDEN_TYPES.includes(f.type));
