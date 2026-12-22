@@ -3755,6 +3755,49 @@ function fireKill(th,i){
   for(let k=1;k<=49;k++)if(v[k]>=th)out.push(k);
   return out;
 }
+function maKillArr(){
+  if(window.MA_KILL)return window.MA_KILL;
+  const a=MA_POOL.map(e=>{const r=new Array(N+2).fill(0);for(let i=1;i<=N;i++){const v=poolPred(e,'ma',i).v;r[i]=(v>=1&&v<=49)?v:0;}return r;});
+  window.MA_KILL=a;return a;
+}
+function maWeights(i){
+  window.MA_W=window.MA_W||{};
+  if(window.MA_W[i])return window.MA_W[i];
+  const K=maKillArr(),base=48/49,w=new Array(MA_POOL.length).fill(1);
+  for(let f=0;f<MA_POOL.length;f++){
+    let h=0,n=0;
+    for(let j=Math.max(1,i-30);j<i;j++){n++;if(K[f][j]!==tema(j))h++;}
+    const r=n?h/n:base;
+    w[f]=Math.max(0.02,r-base+0.02);
+  }
+  window.MA_W[i]=w;return w;
+}
+function fireWScore(i){
+  const w=maWeights(i),K=maKillArr(),sc=new Array(50).fill(0);
+  for(let f=0;f<MA_POOL.length;f++){const n=K[f][i];if(n>=1&&n<=49)sc[n]+=w[f];}
+  return sc;
+}
+function fireWKill(i,cnt){
+  if(!cnt)return [];
+  const sc=fireWScore(i),out=[];
+  for(let n=1;n<=49;n++)out.push([n,sc[n]]);
+  out.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+  return out.slice(0,cnt).map(r=>r[0]).sort((a,b)=>a-b);
+}
+function fireWStats(safe,win){
+  const key='w'+safe+':'+win;
+  if(FIRE_CACHE[key])return FIRE_CACHE[key];
+  const from=win?(Math.max(1,N-win)):1;
+  let hit=0,kill=0,n=0,run=0,maxRun=0;
+  for(let i=from;i<N;i++){
+    const cnt=fireKill(safe,i).length;
+    const killed=cnt?fireWKill(i,cnt):[];
+    kill+=killed.length;n++;
+    if(killed.indexOf(tema(i))<0){hit++;run=0;}else{run++;if(run>maxRun)maxRun=run;}
+  }
+  const r={rate:Math.round(hit/n*1000)/10,hit:hit,tot:n,kill:Math.round(kill/n*10)/10,rem:Math.round((49-kill/n)*10)/10,maxRun:maxRun};
+  FIRE_CACHE[key]=r;return r;
+}
 function renderFire(){
   const body=document.getElementById('fireBody');
   if(!body)return;
@@ -3776,7 +3819,18 @@ function renderFire(){
       +'<span class="muted" style="font-weight:400"> ｜ 近50期 '+s50.hit+'/'+s50.tot+' = <b>'+s50.rate+'%</b>'
       +' ｜ 近10期 '+s10.rate+'% ｜ 全历史 '+sAll.rate+'%</span></div>'
       +'<div style="margin-top:6px;font-size:13px">杀：<b>'+(k.length?k.map(pad).join(' '):'（无）')+'</b>'
-      +'<span class="muted">（'+k.length+' 码 → 剩 '+(49-k.length)+' 码）</span></div></div>';
+      +'<span class="muted">（'+k.length+' 码 → 剩 '+(49-k.length)+' 码）</span></div>'
+      +(on?(()=>{
+        const w50=fireWStats(th,50),w10=fireWStats(th,10),wk=fireWKill(N,k.length);
+        return '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.15)">'
+          +'<div style="font-weight:700;color:#7ec8ff;font-size:13px">◆ 加权线（同量 '+k.length+' 码）'
+          +'<span class="muted" style="font-weight:400"> ｜ 近50期 '+w50.hit+'/'+w50.tot+' = <b>'+w50.rate+'%</b>'
+          +' ｜ 近10期 '+w10.rate+'%</span></div>'
+          +'<div style="margin-top:6px;font-size:13px">杀：<b>'+(wk.length?wk.map(pad).join(' '):'（无）')+'</b>'
+          +'<span class="muted">（'+wk.length+' 码 → 剩 '+(49-wk.length)+' 码）</span></div>'
+          +'<div class="muted" style="font-size:11px;margin-top:4px">票值按各公式滚动近30期胜率（超出随机基准越多权重越大）加权</div></div>';
+      })():'')
+      +'</div>';
   });
   const v=fireVotes(N),rows=[];
   for(let n=1;n<=49;n++)rows.push([n,v[n]]);
@@ -3786,7 +3840,7 @@ function renderFire(){
   h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'
     +top.map(r=>'<span style="padding:3px 8px;border-radius:6px;font-size:12px;background:'+(r[1]>=safe?'rgba(46,204,113,.18)':(r[1]>=safe-1?'rgba(240,192,64,.15)':'rgba(255,255,255,.08)'))+';color:#fff">'+pad(r[0])+'<span class="muted">·'+r[1]+'票</span></span>').join('')
     +'</div>';
-  h+='<p class="muted" style="margin:10px 0 0;font-size:11px">口径：池内 '+MA_POOL.length+' 条（已剔除胜率低于随机基准 98% 的公式），票数=当期指向同一号码的条数；安全线取“近50期累计命中率≥90%”的最小票数档，每期自动重算。</p>';
+  h+='<p class="muted" style="margin:10px 0 0;font-size:11px">口径：池内 '+MA_POOL.length+' 条（已剔除胜率低于随机基准 98% 的公式），票数=当期指向同一号码的条数；安全线取“近50期累计命中率≥90%”的最小票数档，每期自动重算；加权线按同一杀码数量、改按公式权重取号。</p>';
   body.innerHTML=h;
 }
 function renderVote(){
