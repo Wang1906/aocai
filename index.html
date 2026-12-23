@@ -3289,7 +3289,8 @@ window.renderFusionLab=function(C){
   const rules=[
     {name:'集火 12 票',fn:voteTh(12)},
     {name:'票数第一肖',fn:i=>topGroup(ZSET,i).set,label:i=>{const o=topGroup(ZSET,i);return TZO[o.g]+' '+o.v+'票';}},
-    {name:'票数第一尾',fn:i=>topGroup(TSET,i).set,label:i=>{const o=topGroup(TSET,i);return o.g+' 尾 '+o.v+'票';}}
+    {name:'票数第一尾',fn:i=>topGroup(TSET,i).set,label:i=>{const o=topGroup(TSET,i);return o.g+' 尾 '+o.v+'票';}},
+    {name:'杀上期特码',fn:i=>new Set([recs[i-1].ns[6]]),label:i=>'上期特 '+String(recs[i-1].ns[6]).padStart(2,'0')}
   ];
   const rowsUI=[];
   for(const R of rules){
