@@ -3262,6 +3262,74 @@ document.getElementById('tmCopy').addEventListener('click',()=>{
 let viewStack=['home'];
 
 // 并集融合页面
+window.__LV=window.__LV||{};
+window.labVotes=function(i){
+  if(window.__LV[i])return window.__LV[i];
+  const A=(window.maKillArr?maKillArr():null);
+  const v=new Array(50).fill(0);
+  if(A){for(let k=0;k<A.length;k++){const n=A[k][i];if(n>=1&&n<=49)v[n]++;}}
+  window.__LV[i]=v;return v;
+};
+window.renderFusionLab=function(C){
+  const box=document.getElementById('fusionPageContent');
+  if(!box)return;
+  const T=C._tema||window.tema;const NN=(window.recs?window.recs.length:(C._N||0));
+  const uni=fs=>i=>{const s=new Set();fs.forEach(f=>f(i).forEach(n=>s.add(+n)));return s;};
+  const voteTh=th=>i=>{const v=window.labVotes(i),o=[];for(let k=1;k<=49;k++)if(v[k]>=th)o.push(k);return new Set(o);};
+  const hb11=i=>{const s=new Set();const A=window._hbCards(i);for(let c=0;c<12;c++){if(c===2)continue;A[c].forEach(n=>s.add(+n));}return s;};
+  const rules=[
+    {name:'集火 12 票',fn:voteTh(12)},
+    {name:'集火 10 票',fn:voteTh(10)},
+    {name:'集火 9 票',fn:voteTh(9)},
+    {name:'94%卡（11 张并集）',fn:hb11},
+    {name:'杀肖+杀合',fn:uni([C._x1,C._h1])},
+    {name:'杀肖+杀尾+杀合',fn:uni([C._x1,C._w1,C._h1])},
+    {name:'94%卡 + 集火12票',fn:uni([hb11,voteTh(12)])}
+  ];
+  const rowsUI=[];
+  for(const R of rules){
+    const H=[],RM=[];
+    for(let i=2;i<NN;i++){
+      const d=R.fn(i);const left=49-d.size;
+      H.push(d.has(T(i))?0:1);RM.push(left);
+    }
+    const n=H.length;const hit=H.reduce((a,b)=>a+b,0);
+    const rate=hit/n*100,rem=RM.reduce((a,b)=>a+b,0)/n,base=rem/49*100;
+    const segs=[];for(let i=0;i<n;i+=50){const p=H.slice(i,i+50);segs.push(p.reduce((a,b)=>a+b,0)/p.length*100);}
+    let mx=0,cur=0;H.forEach(x=>{cur=x?0:cur+1;if(cur>mx)mx=cur;});
+    let pnl=0,bet=0;
+    for(let i=0;i<n;i++){const r=RM[i],per=r<=14?20:(r<=20?10:0);if(per){bet++;pnl+=H[i]?(47-r)*per:-r*per;}}
+    const h5=H.slice(-50);const r5=RM.slice(-50);
+    rowsUI.push({name:R.name,rate:rate,rem:rem,edge:rate-base,minseg:Math.min.apply(null,segs),mx:mx,bet:bet,pnl:pnl,
+                 l50:h5.reduce((a,b)=>a+b,0)/h5.length*100,b50:r5.reduce((a,b)=>a+b,0)/r5.length/49*100,
+                 cur:(function(){var d=R.fn(NN),L=[];for(var n=1;n<=49;n++)if(!d.has(n))L.push(n);return L;})()});
+  }
+  const g=v=>'#7CFC00';
+  let html='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-bottom:10px">';
+  html+='<div style="font-size:15px;font-weight:bold;color:#7CFC00">🧪 规则对比台（旧交集卡已下线）</div>';
+  html+='<div style="font-size:11px;color:#8AA39A;margin-top:4px">全部 354 期实算，同一口径；盈亏按现行分档（≤14码 20元/码、15–20码 10元/码、21码以上不下）、赔率 47</div>';
+  html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11.5px">';
+  html+='<tr style="color:#8AA39A;font-size:10.5px"><td>规则</td><td style="text-align:right">剩码</td><td style="text-align:right">命中</td><td style="text-align:right">超额</td><td style="text-align:right">最差段</td><td style="text-align:right">连挂</td><td style="text-align:right">盈亏</td></tr>';
+  rowsUI.forEach(r=>{
+    html+='<tr><td style="padding:3px 2px;white-space:nowrap">'+r.name+'</td>'
+      +'<td style="text-align:right">'+r.rem.toFixed(1)+'</td>'
+      +'<td style="text-align:right">'+r.rate.toFixed(1)+'%</td>'
+      +'<td style="text-align:right;color:'+(r.edge>=5?'#7CFC00':(r.edge>=0?'#F59E0B':'#EF4444'))+'">'+(r.edge>=0?'+':'')+r.edge.toFixed(1)+'</td>'
+      +'<td style="text-align:right">'+r.minseg.toFixed(0)+'%</td>'
+      +'<td style="text-align:right">'+r.mx+'</td>'
+      +'<td style="text-align:right;color:'+(r.bet===0?'#8AA39A':(r.pnl<0?'#EF4444':'#7CFC00'))+'">'+(r.bet===0?'不下注':((r.pnl>=0?'+':'')+Math.round(r.pnl)))+'</td></tr>';
+  });
+  html+='</table></div></div>';
+  html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px">';
+  html+='<div style="font-size:13px;font-weight:bold;color:#E8EFEC">本期（第 '+(NN+1)+' 期）各规则剩余</div>';
+  rowsUI.forEach(r=>{
+    const nums=r.cur.map(n=>String(n).padStart(2,'0'));
+    html+='<div style="margin-top:8px;font-size:12px"><b style="color:#7CFC00">'+r.name+'</b> 本期剩余 <b>'+r.cur.length+'</b> 码<div style="color:#C9D6D0;font-size:12.5px;margin-top:2px;word-break:break-word">'+(nums.join(' ')||'（全杀）')+'</div></div>';
+  });
+  html+='</div>';
+  box.innerHTML=html;
+};
+
 function renderFusionPage(){
   const container = document.getElementById('fusionPageContent');
   if(!container) return;
@@ -3506,6 +3574,8 @@ function renderFusionPage(){
              w2:_w2(curN),w1:_w1(curN),h2:_h2(curN),h1:_h1(curN),
              t2:_t2(curN),t1:_t1(curN),b3:_b3(curN),b2:_b2(curN),b1:_b1(curN)};
 
+  try{ window.renderFusionLab({_x1:_x1,_w1:_w1,_h1:_h1,_t1:_t1,_hb:window._hbCards,_N:N,_tema:tema}); }catch(e){ document.getElementById('fusionPageContent').textContent='对比台出错: '+e; }
+  return;
   // 标题
   h += '<div style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:15px;border-radius:10px;margin-bottom:15px">';
   h += '<div style="font-size:18px;font-weight:bold;margin-bottom:10px">🐯 杀肖融合 <span style="font-size:14px;opacity:0.8">（第'+(curN+1)+'期）</span></div>';
