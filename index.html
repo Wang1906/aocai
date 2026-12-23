@@ -3320,10 +3320,7 @@ window.renderFusionLab=function(C){
     {lb:'票数前 26 码',k:26,ex:[]},
     {lb:'前 20 ＋上期特码',k:20,ex:['T']},
     {lb:'前 20 ＋D序一肖',k:20,ex:['D']},
-    {lb:'前 20 ＋上期特＋D序',k:20,ex:['T','D']},
-    {lb:'加权前 20 码',k:20,ex:[],md:'w'},
-    {lb:'等20 ∩ 加20',k:20,ex:[],md:'inter'},
-    {lb:'等20 ∪ 加20',k:20,ex:[],md:'union'}
+    {lb:'前 20 ＋上期特＋D序',k:20,ex:['T','D']}
   ];
   rows.forEach(r=>{r.s=stat(r.k,r.ex,r.md);});
   const pick=rows.filter(r=>r.k===20&&r.ex.length===0)[0];
@@ -3359,17 +3356,6 @@ window.renderFusionLab=function(C){
   html+='<div style="margin-top:10px;font-size:12px;color:#7CFC00">前 20 剩余 '+fin.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin.join(' ')+'</span></div>';
   const fin2=[];for(let c=1;c<=49;c++)if(!curTD.has(c))fin2.push(pad(c));
   html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠（+上期特＋D序）剩余 '+fin2.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin2.join(' ')+'</span></div>';
-  const cW=killSet(NN,20,[],'w'),cI=killSet(NN,20,[],'inter'),cU=killSet(NN,20,[],'union');
-  const finW=[],finI=[],finU=[],finUT=[];
-  for(let c=1;c<=49;c++){if(!cW.has(c))finW.push(pad(c));if(!cI.has(c))finI.push(pad(c));if(!cU.has(c))finU.push(pad(c));}
-  const dz=window.DZOD(NN);
-  for(let c=1;c<=49;c++){if(cU.has(c))continue;if(c===recs[NN-1].ns[6])continue;if((c-1)%12===dz)continue;finUT.push(pad(c));}
-  html+='<div style="margin-top:14px;padding-top:10px;border-top:1px dashed #24322D;font-size:12px;color:#8AA39A">加权线对照<span style="color:#3A4A44"> · </span>'
-    +'<span style="color:#E8EFEC">加权前 20 剩 '+finW.length+'</span> <span style="color:#3A4A44">｜</span> '
-    +'<span style="color:#E8EFEC">等20∩加20 剩 '+finI.length+'</span> <span style="color:#3A4A44">｜</span> '
-    +'<span style="color:#E8EFEC">等20∪加20 剩 '+finU.length+'</span></div>';
-  html+='<div style="margin-top:5px;font-size:12px;color:#7CFC00">并集（等20∪加20）剩余 '+finU.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+finU.join(' ')+'</span></div>';
-  html+='<div style="margin-top:5px;font-size:12px;color:#7CFC00">并集＋上期特＋D序 剩余 '+finUT.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+finUT.join(' ')+'</span></div>';
   html+='</div>';
   box.innerHTML=html;
 };
