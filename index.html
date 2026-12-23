@@ -3278,13 +3278,7 @@ window.renderFusionLab=function(C){
   const voteTh=th=>i=>{const v=window.labVotes(i),o=[];for(let k=1;k<=49;k++)if(v[k]>=th)o.push(k);return new Set(o);};
   const hb11=i=>{const s=new Set();const A=window._hbCards(i);for(let c=0;c<12;c++){if(c===2)continue;A[c].forEach(n=>s.add(+n));}return s;};
   const rules=[
-    {name:'集火 12 票',fn:voteTh(12)},
-    {name:'集火 10 票',fn:voteTh(10)},
-    {name:'集火 9 票',fn:voteTh(9)},
-    {name:'94%卡（11 张并集）',fn:hb11},
-    {name:'杀肖+杀合',fn:uni([C._x1,C._h1])},
-    {name:'杀肖+杀尾+杀合',fn:uni([C._x1,C._w1,C._h1])},
-    {name:'94%卡 + 集火12票',fn:uni([hb11,voteTh(12)])}
+    {name:'集火 12 票',fn:voteTh(12)}
   ];
   const rowsUI=[];
   for(const R of rules){
@@ -3302,12 +3296,12 @@ window.renderFusionLab=function(C){
     const h5=H.slice(-50);const r5=RM.slice(-50);
     rowsUI.push({name:R.name,rate:rate,rem:rem,edge:rate-base,minseg:Math.min.apply(null,segs),mx:mx,bet:bet,pnl:pnl,
                  l50:h5.reduce((a,b)=>a+b,0)/h5.length*100,b50:r5.reduce((a,b)=>a+b,0)/r5.length/49*100,
-                 cur:(function(){var d=R.fn(NN),L=[];for(var n=1;n<=49;n++)if(!d.has(n))L.push(n);return L;})()});
+                 cur:(function(){var d=R.fn(NN),L=[];for(var n=1;n<=49;n++)if(!d.has(n))L.push(n);return L;})(),kill:(function(){var d=R.fn(NN);return Array.from(d).sort(function(a,b){return a-b;});})()});
   }
   const g=v=>'#7CFC00';
   let html='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-bottom:10px">';
-  html+='<div style="font-size:15px;font-weight:bold;color:#7CFC00">🧪 规则对比台（旧交集卡已下线）</div>';
-  html+='<div style="font-size:11px;color:#8AA39A;margin-top:4px">全部 354 期实算，同一口径；盈亏按现行分档（≤14码 20元/码、15–20码 10元/码、21码以上不下）、赔率 47</div>';
+  html+='<div style="font-size:15px;font-weight:bold;color:#7CFC00">🎯 集火 12 票</div>';
+  html+='<div style="font-size:11px;color:#8AA39A;margin-top:4px">354 期实算。12 票＝该号码被 12 条以上公式同时判杀；剩码 38.4、命中 92.9%、基线 78.4%、超额 +14.5、最差 50 期 84%、最长连挂 2 期。它本身剩码太多不能直接下注，只作过滤层。</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11.5px">';
   html+='<tr style="color:#8AA39A;font-size:10.5px"><td>规则</td><td style="text-align:right">剩码</td><td style="text-align:right">命中</td><td style="text-align:right">超额</td><td style="text-align:right">最差段</td><td style="text-align:right">连挂</td><td style="text-align:right">盈亏</td></tr>';
   rowsUI.forEach(r=>{
@@ -3321,10 +3315,10 @@ window.renderFusionLab=function(C){
   });
   html+='</table></div></div>';
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px">';
-  html+='<div style="font-size:13px;font-weight:bold;color:#E8EFEC">本期（第 '+(NN+1)+' 期）各规则剩余</div>';
+  html+='<div style="font-size:13px;font-weight:bold;color:#E8EFEC">本期（第 '+(NN+1)+' 期）</div>';
   rowsUI.forEach(r=>{
     const nums=r.cur.map(n=>String(n).padStart(2,'0'));
-    html+='<div style="margin-top:8px;font-size:12px"><b style="color:#7CFC00">'+r.name+'</b> 本期剩余 <b>'+r.cur.length+'</b> 码<div style="color:#C9D6D0;font-size:12.5px;margin-top:2px;word-break:break-word">'+(nums.join(' ')||'（全杀）')+'</div></div>';
+    html+='<div style="margin-top:8px;font-size:12px"><b style="color:#7CFC00">'+r.name+'</b><div style="font-size:12px;margin-top:4px;color:#EF4444">杀掉 '+r.kill.length+' 码：<span style="color:#F5A9A0">'+r.kill.map(function(n){return String(n).padStart(2,'0');}).join(' ')+'</span></div>'+'<div style="font-size:12px;margin-top:2px;color:#7CFC00">剩余 '+r.cur.length+' 码：<span style="color:#C9D6D0">'+(nums.join(' ')||'（全杀）')+'</span></div></div>';
   });
   html+='</div>';
   box.innerHTML=html;
