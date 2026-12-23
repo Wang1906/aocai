@@ -3272,11 +3272,13 @@ window.labVotes=function(i){
   if(A){for(let k=0;k<A.length;k++){const n=A[k][i];if(n>=1&&n<=49)v[n]++;}}
   window.__LV[i]=v;return v;
 };
+window.DZOD=function(i){try{const g=((dsSum(i-1,9)-1)%12)+1;return ZMAP[g];}catch(e){return -1;}};
 window.renderFusionLab=function(C){
   const box=document.getElementById('fusionPageContent');
   if(!box)return;
   const NN=(window.recs?window.recs.length:(C._N||0));
   const pad=n=>String(n).padStart(2,'0');
+  const TZO=['马','蛇','龙','兔','虎','牛','鼠','猪','狗','鸡','猴','羊'];
   const k12=i=>{const v=window.labVotes(i),o=new Set();for(let k=1;k<=49;k++)if(v[k]>=12)o.add(k);return o;};
   const run=i=>{
     const k=k12(i);const r0=new Set();for(let n=1;n<=49;n++)if(!k.has(n))r0.add(n);
@@ -3284,9 +3286,13 @@ window.renderFusionLab=function(C){
     const pool=new Set(r0);const lp=recs[i-1].ns[6];const lk=pool.has(lp)?[lp]:[];
     lk.forEach(x=>pool.delete(x));
     rems.push(new Set(pool));kills.push(lk);tags.push('上期特 '+pad(lp)+(lk.length?'':'（已不在池内）'));
+    const dz=(window._hbCards?window._hbCards(i)[1]:[]).filter(x=>pool.has(x));
+    dz.forEach(x=>pool.delete(x));
+    rems.push(new Set(pool));kills.push(dz.slice().sort((a,b)=>a-b));
+    tags.push('D序一肖 '+TZO[DZOD(i)]+(dz.length?'':'（已不在池内）'));
     return {rems,kills,tags};
   };
-  const names=['① 集火 12 票','② ＋杀上期特码'];
+  const names=['① 集火 12 票','② ＋杀上期特码','③ ＋D序推演一肖'];
   const memo=[];
   for(let i=2;i<NN;i++)memo.push({r:run(i),t:recs[i].ns[6]});
   const fmt=(H,RM)=>{const n=H.length,hit=H.reduce((a,b)=>a+b,0),rate=hit/n*100;
@@ -3297,10 +3303,10 @@ window.renderFusionLab=function(C){
     return {rate,rem,edge:rate-rem/49*100,minseg:Math.min.apply(null,segs),mx,
       l50:h5.reduce((a,b)=>a+b,0)/h5.length*100,l10:h10.reduce((a,b)=>a+b,0)/h10.length*100};};
   const out=[];
-  for(let s=0;s<2;s++){const H=memo.map(o=>o.r.rems[s].has(o.t)?1:0);const RM=memo.map(o=>o.r.rems[s].size);out.push(fmt(H,RM));}
+  for(let s=0;s<3;s++){const H=memo.map(o=>o.r.rems[s].has(o.t)?1:0);const RM=memo.map(o=>o.r.rems[s].size);out.push(fmt(H,RM));}
   let html='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-bottom:10px">';
-  html+='<div style="font-size:15px;font-weight:bold;color:#7CFC00">🎯 两级串联（集火 → 上期特码）</div>';
-  html+='<div style="font-size:11px;color:#8AA39A;margin-top:4px">'+(NN-2)+' 期实算（含最新 '+recs[NN-1].p+' 期）。第①级：被 12 条以上公式同时判杀的码全杀；第②级：在剩下的池子里，若上期特码还在，就再杀它。</div>';
+  html+='<div style="font-size:15px;font-weight:bold;color:#7CFC00">🎯 三级串联（集火 → 上期特码 → D序一肖）</div>';
+  html+='<div style="font-size:11px;color:#8AA39A;margin-top:4px">'+(NN-2)+' 期实算（含最新 '+recs[NN-1].p+' 期）。第①级：被 12 条以上公式同时判杀的码全杀；第②级：池里若还有上期特码就再杀它；第③级：D序推演出的那一肖，池里还剩多少杀多少。</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11px">';
   html+='<tr style="color:#8AA39A;font-size:10px"><td>步骤</td><td style="text-align:right">剩余</td><td style="text-align:right">命中</td><td style="text-align:right">超额</td><td style="text-align:right">最差段</td><td style="text-align:right">连挂</td><td style="text-align:right">近50</td><td style="text-align:right">近10</td></tr>';
   names.forEach((nm,s)=>{const o=out[s];
@@ -3316,14 +3322,14 @@ window.renderFusionLab=function(C){
   const cur=run(NN);
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px">';
   html+='<div style="font-size:13px;font-weight:bold;color:#E8EFEC">本期（第 '+(NN+1)+' 期）</div>';
-  html+='<div style="font-size:12px;color:#8AA39A;margin-top:6px">49 码 <span style="color:#3A4A44">→</span> <b style="color:#7CFC00">'+cur.rems[0].size+'</b> <span style="color:#3A4A44">→</span> <b style="color:#7CFC00">'+cur.rems[1].size+'</b></div>';
-  for(let s=0;s<2;s++){
+  html+='<div style="font-size:12px;color:#8AA39A;margin-top:6px">49 码 <span style="color:#3A4A44">→</span> <b style="color:#7CFC00">'+cur.rems[0].size+'</b> <span style="color:#3A4A44">→</span> <b style="color:#7CFC00">'+cur.rems[1].size+'</b> <span style="color:#3A4A44">→</span> <b style="color:#7CFC00">'+cur.rems[2].size+'</b></div>';
+  for(let s=0;s<3;s++){
     const kk=cur.kills[s].map(pad);
-    html+='<div style="margin-top:7px;font-size:11.5px"><span style="color:#8AA39A">'+names[s].replace('① ','').replace('② ','')+'</span>'
+    html+='<div style="margin-top:7px;font-size:11.5px"><span style="color:#8AA39A">'+names[s].replace('① ','').replace('② ','').replace('③ ','')+'</span>'
       +'<span style="color:#F59E0B"> · '+cur.tags[s]+'</span>'
       +'<div style="margin-top:2px;color:#EF4444">淘汰 '+kk.length+' 码：<span style="color:#F5A9A0">'+(kk.join(' ')||'—')+'</span></div></div>';
   }
-  const fin=Array.from(cur.rems[1]).sort((a,b)=>a-b).map(pad);
+  const fin=Array.from(cur.rems[2]).sort((a,b)=>a-b).map(pad);
   html+='<div style="margin-top:10px;font-size:12px;color:#7CFC00">最终剩余 '+fin.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin.join(' ')+'</span></div>';
   html+='</div>';
   box.innerHTML=html;
