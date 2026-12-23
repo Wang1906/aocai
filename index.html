@@ -3170,6 +3170,551 @@ function renderHbTrend(){
    +'<div style="margin-top:4px">稳定 9 卡版剩 <b>'+L9.length+'</b> 码：<span class="muted">'+L9.join(' ')+'</span></div>'
    +'<div style="margin-top:6px;color:#8AA39A">结论：衰减是全体的，不是某一张卡的锅——最近 50 期 11 张卡叠加只剩 '+P[0].minseg.toFixed(0)+'%，删掉最弱两张也只到 '+P[2].minseg.toFixed(0)+'%。动态踢卡把最差段抬到 '+P[1].minseg.toFixed(0)+'%、最长连挂 '+P[1].mx+' 期，全史仍 '+ (P[1].pnl>=0?'盈':'亏') + Math.round(Math.abs(P[1].pnl)) +' 元，是目前唯一"既压连挂又不废掉下注"的做法。</div>';
 }
+/* ===== 挑码助手 ===== */
+const BOXES=[{"t":"生肖","opts":[{"n":"马","num":[1,13,25,37,49]},{"n":"蛇","num":[2,14,26,38]},{"n":"龙","num":[3,15,27,39]},{"n":"兔","num":[4,16,28,40]},{"n":"虎","num":[5,17,29,41]},{"n":"牛","num":[6,18,30,42]},{"n":"鼠","num":[7,19,31,43]},{"n":"猪","num":[8,20,32,44]},{"n":"狗","num":[9,21,33,45]},{"n":"鸡","num":[10,22,34,46]},{"n":"猴","num":[11,23,35,47]},{"n":"羊","num":[12,24,36,48]},{"n":"全选","all":true}]},{"t":"波色","opts":[{"n":"红","num":[1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46]},{"n":"绿","num":[5,6,11,16,17,21,22,27,28,32,33,38,39,43,44,49]},{"n":"蓝","num":[3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48]},{"n":"全选","all":true}]},{"t":"五行","opts":[{"n":"金","num":[4,5,12,13,26,27,34,35,42,43]},{"n":"木","num":[8,9,16,17,24,25,38,39,46,47]},{"n":"水","num":[1,14,15,22,23,30,31,44,45]},{"n":"火","num":[2,3,10,11,18,19,32,33,40,41,48,49]},{"n":"土","num":[6,7,20,21,28,29,36,37]},{"n":"全选","all":true}]},{"t":"大小单双","opts":[{"n":"大单","num":[25,27,29,31,33,35,37,39,41,43,45,47,49]},{"n":"小单","num":[1,3,5,7,9,11,13,15,17,19,21,23]},{"n":"大双","num":[26,28,30,32,34,36,38,40,42,44,46,48]},{"n":"小双","num":[2,4,6,8,10,12,14,16,18,20,22,24]},{"n":"全选","all":true}]},{"t":"波色单双","opts":[{"n":"红单","num":[1,7,13,19,23,29,35,45]},{"n":"红双","num":[2,8,12,18,24,30,34,40,46]},{"n":"绿单","num":[5,11,17,21,27,33,39,43,49]},{"n":"绿双","num":[6,16,22,28,32,38,44]},{"n":"蓝单","num":[3,9,15,25,31,37,41,47]},{"n":"蓝双","num":[4,10,14,20,26,36,42,48]},{"n":"全选","all":true}]},{"t":"七段","opts":[{"n":"1段","num":[1,2,3,4,5,6,7]},{"n":"2段","num":[8,9,10,11,12,13,14]},{"n":"3段","num":[15,16,17,18,19,20,21]},{"n":"4段","num":[22,23,24,25,26,27,28]},{"n":"5段","num":[29,30,31,32,33,34,35]},{"n":"6段","num":[36,37,38,39,40,41,42]},{"n":"7段","num":[43,44,45,46,47,48,49]},{"n":"全选","all":true}]},{"t":"五门","opts":[{"n":"1门","num":[1,2,3,4,5,6,7,8,9,10]},{"n":"2门","num":[11,12,13,14,15,16,17,18,19,20]},{"n":"3门","num":[21,22,23,24,25,26,27,28,29,30]},{"n":"4门","num":[31,32,33,34,35,36,37,38,39,40]},{"n":"5门","num":[41,42,43,44,45,46,47,48,49]},{"n":"全选","all":true}]},{"t":"头数","opts":[{"n":"0头","num":[1,2,3,4,5,6,7,8,9]},{"n":"1头","num":[10,11,12,13,14,15,16,17,18,19]},{"n":"2头","num":[20,21,22,23,24,25,26,27,28,29]},{"n":"3头","num":[30,31,32,33,34,35,36,37,38,39]},{"n":"4头","num":[40,41,42,43,44,45,46,47,48,49]},{"n":"全选","all":true}]},{"t":"头数单双","opts":[{"n":"0头单","num":[1,3,5,7,9]},{"n":"0头双","num":[2,4,6,8]},{"n":"1头单","num":[11,13,15,17,19]},{"n":"1头双","num":[10,12,14,16,18]},{"n":"2头单","num":[21,23,25,27,29]},{"n":"2头双","num":[20,22,24,26,28]},{"n":"3头单","num":[31,33,35,37,39]},{"n":"3头双","num":[30,32,34,36,38]},{"n":"4头单","num":[41,43,45,47,49]},{"n":"4头双","num":[40,42,44,46,48]},{"n":"全选","all":true}]},{"t":"尾数","opts":[{"n":"0尾","num":[10,20,30,40]},{"n":"1尾","num":[1,11,21,31,41]},{"n":"2尾","num":[2,12,22,32,42]},{"n":"3尾","num":[3,13,23,33,43]},{"n":"4尾","num":[4,14,24,34,44]},{"n":"5尾","num":[5,15,25,35,45]},{"n":"6尾","num":[6,16,26,36,46]},{"n":"7尾","num":[7,17,27,37,47]},{"n":"8尾","num":[8,18,28,38,48]},{"n":"9尾","num":[9,19,29,39,49]},{"n":"全选","all":true}]},{"t":"合数","opts":[{"n":"合01","num":[1,10]},{"n":"合02","num":[2,11,20]},{"n":"合03","num":[3,12,21,30]},{"n":"合04","num":[4,13,22,31,40]},{"n":"合05","num":[5,14,23,32,41]},{"n":"合06","num":[6,15,24,33,42]},{"n":"合07","num":[7,16,25,34,43]},{"n":"合08","num":[8,17,26,35,44]},{"n":"合09","num":[9,18,27,36,45]},{"n":"合10","num":[19,28,37,46]},{"n":"合11","num":[29,38,47]},{"n":"合12","num":[39,48]},{"n":"合13","num":[49]},{"n":"全选","all":true}]},{"t":"合单双","opts":[{"n":"合单","num":[1,3,5,7,9,10,12,14,16,18,21,23,25,27,29,30,32,34,36,38,41,43,45,47,49]},{"n":"合双","num":[2,4,6,8,11,13,15,17,19,20,22,24,26,28,31,33,35,37,39,40,42,44,46,48]},{"n":"全选","all":true}]},{"t":"余七","opts":[{"n":"6余0","num":[6,12,18,24,30,36,42,48]},{"n":"6余1","num":[1,7,13,19,25,31,37,43,49]},{"n":"6余2","num":[2,8,14,20,26,32,38,44]},{"n":"6余3","num":[3,9,15,21,27,33,39,45]},{"n":"6余4","num":[4,10,16,22,28,34,40,46]},{"n":"6余5","num":[5,11,17,23,29,35,41,47]},{"n":"全选","all":true}]},{"t":"余六","opts":[{"n":"7余0","num":[7,14,21,28,35,42,49]},{"n":"7余1","num":[1,8,15,22,29,36,43]},{"n":"7余2","num":[2,9,16,23,30,37,44]},{"n":"7余3","num":[3,10,17,24,31,38,45]},{"n":"7余4","num":[4,11,18,25,32,39,46]},{"n":"7余5","num":[5,12,19,26,33,40,47]},{"n":"7余6","num":[6,13,20,27,34,41,48]},{"n":"全选","all":true}]},{"t":"其他","opts":[{"n":"家禽","num":[1,6,8,9,10,12,13,18,20,21,22,24,25,30,32,33,34,36,37,42,44,45,46,48,49]},{"n":"野兽","num":[2,3,4,5,7,11,14,15,16,17,19,23,26,27,28,29,31,35,38,39,40,41,43,47]},{"n":"单笔","num":[1,2,6,7,9,12,13,14,18,19,21,24,25,26,30,31,33,36,37,38,42,43,45,48,49]},{"n":"双笔","num":[3,4,5,8,10,11,15,16,17,20,22,23,27,28,29,32,34,35,39,40,41,44,46,47]},{"n":"女肖","num":[2,4,8,10,12,14,16,20,22,24,26,28,32,34,36,38,40,44,46,48]},{"n":"男肖","num":[1,3,5,6,7,9,11,13,15,17,18,19,21,23,25,27,29,30,31,33,35,37,39,41,42,43,45,47,49]},{"n":"吉美","num":[1,2,3,9,11,12,13,14,15,21,23,24,25,26,27,33,35,36,37,38,39,45,47,48,49]},{"n":"凶丑","num":[4,5,6,7,8,10,16,17,18,19,20,22,28,29,30,31,32,34,40,41,42,43,44,46]},{"n":"天肖","num":[1,3,4,6,8,11,13,15,16,18,20,23,25,27,28,30,32,35,37,39,40,42,44,47,49]},{"n":"地肖","num":[2,5,7,9,10,12,14,17,19,21,22,24,26,29,31,33,34,36,38,41,43,45,46,48]},{"n":"阴性","num":[1,2,3,7,8,9,13,14,15,19,20,21,25,26,27,31,32,33,37,38,39,43,44,45,49]},{"n":"阳性","num":[4,5,6,10,11,12,16,17,18,22,23,24,28,29,30,34,35,36,40,41,42,46,47,48]},{"n":"白边","num":[4,5,6,7,8,9,16,17,18,19,20,21,28,29,30,31,32,33,40,41,42,43,44,45]},{"n":"黑中","num":[1,2,3,10,11,12,13,14,15,22,23,24,25,26,27,34,35,36,37,38,39,46,47,48,49]},{"n":"红肖","num":[3,6,9,12,15,18,21,24,27,30,33,36,39,42,45,48]},{"n":"蓝肖","num":[1,4,7,10,13,16,19,22,25,28,31,34,37,40,43,46,49]},{"n":"绿肖","num":[2,5,8,11,14,17,20,23,26,29,32,35,38,41,44,47]},{"n":"琴","num":[1,3,9,13,15,21,25,27,33,37,39,45,49]},{"n":"棋","num":[5,6,8,17,18,20,29,30,32,41,42,44]},{"n":"书","num":[2,4,12,14,16,24,26,28,36,38,40,48]},{"n":"画","num":[7,10,11,19,22,23,31,34,35,43,46,47]},{"n":"五福肖","num":[1,3,4,6,10,13,15,16,18,22,25,27,28,30,34,37,39,40,42,46,49]}]}];
+// 2026-11月必中特码表
+const BZ_TABLE={龙:[15,27],鼠:[7,19,31,43],牛:[30,42],兔:[4,16],鸡:[10,22,34],虎:[17,29,41],马:[1,13,25,37],猴:[11,23,47],猪:[20,32,44],狗:[9,21],羊:[24,36],蛇:[2,14,38]};
+const BZ_SET=new Set(Object.values(BZ_TABLE).flat());
+let tmSel=[];
+function tmIntersect(){
+  if(tmSel.length===0)return[];
+  const g={};
+  tmSel.forEach(s=>{g[s.bi]=g[s.bi]||[];g[s.bi].push(s);});
+  const ks=Object.keys(g).sort((a,b)=>a-b);
+  let arr=null;
+  ks.forEach(k=>{
+    const set=new Set();
+    g[k].forEach(s=>BOXES[s.bi].opts[s.oi].num.forEach(n=>set.add(n)));
+    arr=arr===null?[...set]:arr.filter(x=>set.has(x));
+  });
+  return arr.sort((a,b)=>a-b);
+}
+function waveOf(n){
+  if([1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46].includes(n))return'red';
+  if([5,6,11,16,17,21,22,27,28,32,33,38,39,43,44,49].includes(n))return'green';
+  return'blue';
+}
+function renderTM(){
+  document.getElementById('tmList').innerHTML=BOXES.map((b,bi)=>{
+    return '<div class="tm-row"><div class="tm-title">'+b.t+'</div><div class="tm-opts">'
+      +b.opts.map((o,oi)=>{
+        const on=tmSel.some(s=>s.bi===bi&&s.oi===oi);
+        return '<div class="tm-opt'+(on?' on':'')+'" data-b="'+bi+'" data-o="'+oi+'"'+(o.all?' data-all="1" style="border-color:var(--green);color:var(--green);font-weight:700"':'')+'>'+o.n+'</div>';
+      }).join('')+'</div></div>';
+  }).join('');
+  tmResult();
+}
+function tmResult(){
+  const list=tmIntersect();
+  document.getElementById('tmCount').textContent=list.length;
+  document.getElementById('tmBalls').innerHTML=list.map(n=>'<span class="ball '+waveOf(n)+'"'+(BZ_SET.has(n)?' style="outline:2px solid #ffd700;box-shadow:0 0 6px #ffd700" title="必中表"':'')+'>'+String(n).padStart(2,'0')+'</span>').join('')
+    ||'<span class="muted">未选择任何条件</span>';
+  var bzHit=list.filter(function(n){return BZ_SET.has(n)});
+  var bzBox=document.getElementById('tmBzHit');
+  if(bzBox){
+    document.getElementById('tmBzCount').textContent=bzHit.length;
+    bzBox.innerHTML=bzHit.length?bzHit.map(function(n){return '<span class="ball '+waveOf(n)+'" style="outline:2px solid #ffd700;box-shadow:0 0 6px #ffd700">'+String(n).padStart(2,'0')+'</span>'}).join(''):'<span class="muted">选中号码中无必中表号码</span>';
+  }
+}
+function tmToast(msg){
+  const el=document.getElementById('tmToast');
+  el.textContent=msg;el.style.display='block';
+  setTimeout(()=>{el.style.display='none'},1200);
+}
+document.getElementById('tmList').addEventListener('click',e=>{
+  const o=e.target.closest('.tm-opt');if(!o)return;
+  const bi=+o.dataset.b,oi=+o.dataset.o;
+  if(o.dataset.all){
+    const cnt=SBOXES[bi].opts.length-1; // exclude the 全选 itself
+    const allOn=tmSel.filter(s=>s.bi===bi).length===cnt;
+    tmSel=tmSel.filter(s=>s.bi!==bi);
+    if(!allOn){for(let i=0;i<cnt;i++)tmSel.push({bi,oi:i});}
+    renderTM();return;
+  }
+  const idx=tmSel.findIndex(s=>s.bi===bi&&s.oi===oi);
+  if(idx>=0)tmSel.splice(idx,1);else tmSel.push({bi,oi});
+  o.classList.toggle('on',tmSel.some(s=>s.bi===bi&&s.oi===oi));
+  tmResult();
+});
+document.getElementById('tmRst').addEventListener('click',()=>{tmSel=[];renderTM();});
+document.getElementById('tmBzCopy').addEventListener('click',function(){
+  var list=tmIntersect().filter(function(n){return BZ_SET.has(n)});
+  if(!list.length){tmToast('无必中号码');return;}
+  var txt=list.map(function(n){return String(n).padStart(2,'0')}).join('-');
+  navigator.clipboard.writeText(txt).then(function(){tmToast('复制成功：'+txt)}).catch(function(){tmToast('复制失败')});
+});
+document.getElementById('tmCopy').addEventListener('click',()=>{
+  const list=tmIntersect();
+  if(list.length===0){tmToast('没有可选号码');return;}
+  const txt=list.map(n=>String(n).padStart(2,'0')).join('-');
+  const done=()=>tmToast('复制成功：'+txt);
+  const fallback=()=>{
+    const inp=document.createElement('textarea');
+    inp.value=txt;document.body.appendChild(inp);inp.select();
+    try{document.execCommand('copy');done();}catch(err){tmToast('复制失败，请手动选择');}
+    document.body.removeChild(inp);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  }else fallback();
+});
+/* ===== 导航 ===== */
+let viewStack=['home'];
+
+// 并集融合页面
+function renderFusionPage(){
+  const container = document.getElementById('fusionPageContent');
+  if(!container) return;
+  let h = '';
+
+  // 生肖名称
+  const T = ['马','蛇','龙','兔','虎','牛','鼠','猪','狗','鸡','猴','羊'];
+  
+  // 下一期是 N 期
+  const curN = N;
+  
+  // 计算4个杀肖公式分别杀哪个生肖
+  function killMy3(i) {
+    const p = recs[i-1].ns;
+    const p5he = Math.floor(p[4]/10) + p[4]%10;
+    const p2t = Math.floor(p[1]/10);
+    return (p5he + p2t + 10) % 12;
+  }
+  function killMy4(i) {
+    const p = recs[i-1].ns;
+    const p3bo = bose(p[2]);
+    const tw = p[6] % 10;
+    const p2t = Math.floor(p[1]/10);
+    return (p3bo + tw + p2t + 3) % 12;
+  }
+  function killMy5(i) {
+    const p = recs[i-1].ns;
+    const p2bo = bose(p[1]);
+    const p5t = Math.floor(p[4]/10);
+    return (p2bo * 3 + p5t + 1) % 12;
+  }
+  function killMy6(i) {
+    if(i < 2) return -1;
+    const d1 = recs[i-1].ns;
+    const d2 = recs[i-2].ns;
+    const p0bo = bose(d1[0]);
+    const p3t = Math.floor(d2[3]/10);
+    return (p0bo + p3t + 7) % 12;
+  }
+  
+  // 当期计算
+  const kills = [killMy3(curN), killMy4(curN), killMy5(curN), killMy6(curN)];
+  
+  // 统计每个生肖被几个公式杀
+  const killCount = {};
+  kills.forEach(k => {
+    if(k >= 0) killCount[k] = (killCount[k] || 0) + 1;
+  });
+  
+  // 分类
+  const tripleKill = []; // 3个或以上公式杀
+  const doubleKill = []; // 正好2个公式杀
+  const singleKill = []; // 正好1个公式杀
+  const remainXiao = []; // 没被任何公式杀
+  
+  for(let z = 0; z < 12; z++) {
+    const cnt = killCount[z] || 0;
+    if(cnt >= 3) tripleKill.push(z);
+    else if(cnt === 2) doubleKill.push(z);
+    else if(cnt === 1) singleKill.push(z);
+    else remainXiao.push(z);
+  }
+  
+  const allKilled = [...tripleKill, ...doubleKill, ...singleKill];
+  
+  // ===== 杀尾融合 =====
+  function killWeiW2(i) {
+    const p = recs[i-1].ns;
+    const p6bo = bose(p[5]);
+    const tx = (p[6]-1)%12;
+    return (p6bo + tx + 7) % 10;
+  }
+  function killWeiW3(i) {
+    const p = recs[i-1].ns;
+    const p3bo = bose(p[2]);
+    const p2bo = bose(p[1]);
+    return (p3bo * 3 + p2bo + 8) % 10;
+  }
+  
+  const weiKills = [killWeiW2(curN), killWeiW3(curN)];
+  const weiCount = {};
+  weiKills.forEach(k => { weiCount[k] = (weiCount[k] || 0) + 1; });
+  
+  const weiDouble = [];
+  const weiSingle = [];
+  const weiRemain = [];
+  for(let w = 0; w < 10; w++) {
+    const cnt = weiCount[w] || 0;
+    if(cnt >= 2) weiDouble.push(w);
+    else if(cnt === 1) weiSingle.push(w);
+    else weiRemain.push(w);
+  }
+  const weiAllKilled = [...weiDouble, ...weiSingle];
+  
+  // ===== 杀合融合 =====
+  function killHeH2(i) {
+    const p = recs[i-1].ns;
+    const p6t = Math.floor(p[5]/10);
+    const p6he = p6t + p[5]%10;
+    return (p6t + p6he + 9) % 10;
+  }
+  function killHeH3(i) {
+    const p = recs[i-1].ns;
+    const p4t = Math.floor(p[3]/10);
+    const p2bo = bose(p[1]);
+    return (p4t * 3 + p2bo) % 10;
+  }
+  
+  const heKills = [killHeH2(curN), killHeH3(curN)];
+  const heCount = {};
+  heKills.forEach(k => { heCount[k] = (heCount[k] || 0) + 1; });
+  
+  const heDouble = [];
+  const heSingle = [];
+  const heRemain = [];
+  for(let h2 = 0; h2 < 10; h2++) {
+    const cnt = heCount[h2] || 0;
+    if(cnt >= 2) heDouble.push(h2);
+    else if(cnt === 1) heSingle.push(h2);
+    else heRemain.push(h2);
+  }
+  const heAllKilled = [...heDouble, ...heSingle];
+  
+  // ===== 杀头融合 =====
+  function killTouT1(i) {
+    const p = recs[i-1].ns;
+    const p6bo = bose(p[5]);
+    const tw = p[6] % 10;
+    return Math.floor((p6bo + tw + 5) / 10);
+  }
+  function killTouT2(i) {
+    const p = recs[i-1].ns;
+    const p4he = Math.floor(p[3]/10) + p[3]%10;
+    const p3w = p[2] % 10;
+    return Math.floor((p4he + p3w + 2) / 10);
+  }
+  
+  const touKills = [killTouT1(curN), killTouT2(curN)];
+  const touCount = {};
+  touKills.forEach(k => { touCount[k] = (touCount[k] || 0) + 1; });
+  
+  const touDouble = [];
+  const touSingle = [];
+  const touRemain = [];
+  for(let t = 0; t < 5; t++) {
+    const cnt = touCount[t] || 0;
+    if(cnt >= 2) touDouble.push(t);
+    else if(cnt === 1) touSingle.push(t);
+    else touRemain.push(t);
+  }
+  const touAllKilled = [...touDouble, ...touSingle];
+  
+  // ===== 杀半波融合 =====
+  function killHB2(i) {
+    return (hbOf(tema(i-1)) + 1) % 6;
+  }
+  function killHB3(i) {
+    return hbOf(recs[i-1].ns[0]);
+  }
+  function killHB4(i) {
+    return hbOf(recs[i-1].ns[5]);
+  }
+  
+  const hbNames = ['红单', '红双', '蓝单', '蓝双', '绿单', '绿双'];
+  const hbKills = [killHB2(curN), killHB3(curN), killHB4(curN)];
+  const hbCount = {};
+  hbKills.forEach(k => { hbCount[k] = (hbCount[k] || 0) + 1; });
+  
+  const hbTriple = [];
+  const hbDouble = [];
+  const hbSingle = [];
+  const hbRemain = [];
+  for(let h = 0; h < 6; h++) {
+    const cnt = hbCount[h] || 0;
+    if(cnt >= 3) hbTriple.push(h);
+    else if(cnt === 2) hbDouble.push(h);
+    else if(cnt === 1) hbSingle.push(h);
+    else hbRemain.push(h);
+  }
+  const hbAllKilled = [...hbTriple, ...hbDouble, ...hbSingle];
+  
+  // ===== 运行时实算：各维度回测（全历史 + 近50期） =====
+  function _zodSet(mode){
+    const arr=[killMy3(curN),killMy4(curN),killMy5(curN),killMy6(curN)];
+    return function(i){
+      const a=(i===curN)?arr:[killMy3(i),killMy4(i),killMy5(i),killMy6(i)];
+      const m={};a.forEach(k=>{if(k>=0&&k<12)m[k]=(m[k]||0)+1;});
+      const zs=Object.keys(m).map(Number).filter(z=>mode===1?m[z]>=1:m[z]>=mode);
+      const st=new Set();for(let n=1;n<=49;n++)if(zs.indexOf(zod(n))>=0)st.add(n);return st;
+    };
+  }
+  const _x1=_zodSet(1),_x2=_zodSet(2),_x3=_zodSet(3);
+  const _wSeries=function(mode){return function(i){
+    const arr=[killWeiW2(i),killWeiW3(i)],m={};
+    arr.forEach(k=>{m[k]=(m[k]||0)+1;});
+    const ws=Object.keys(m).map(Number).filter(w=>mode===1?m[w]>=1:m[w]>=mode);
+    const st=new Set();for(let n=1;n<=49;n++)if(ws.indexOf(n%10)>=0)st.add(n);return st;};};
+  const _hSeries=function(mode){return function(i){
+    const arr=[killHeH2(i),killHeH3(i)],m={};
+    arr.forEach(k=>{m[k]=(m[k]||0)+1;});
+    const hs=Object.keys(m).map(Number).filter(w=>mode===1?m[w]>=1:m[w]>=mode);
+    const st=new Set();for(let n=1;n<=49;n++)if(hs.indexOf(Math.floor(n/10)+n%10)>=0)st.add(n);return st;};};
+  const _tSeries=function(mode){return function(i){
+    const arr=[killTouT1(i),killTouT2(i)],m={};
+    arr.forEach(k=>{m[k]=(m[k]||0)+1;});
+    const ts=Object.keys(m).map(Number).filter(w=>mode===1?m[w]>=1:m[w]>=mode);
+    const st=new Set();for(let n=1;n<=49;n++)if(ts.indexOf(Math.floor(n/10))>=0)st.add(n);return st;};};
+  const _bSeries=function(mode){return function(i){
+    const arr=[killHB2(i),killHB3(i),killHB4(i)],m={};
+    arr.forEach(k=>{m[k]=(m[k]||0)+1;});
+    const hs=Object.keys(m).map(Number).filter(w=>mode===1?m[w]>=1:m[w]>=mode);
+    const st=new Set();for(let n=1;n<=49;n++)if(hs.indexOf(hbOf(n))>=0)st.add(n);return st;};};
+  const _w1=_wSeries(1),_w2=_wSeries(2),_h1=_hSeries(1),_h2=_hSeries(2),_t1=_tSeries(1),_t2=_tSeries(2),_b1=_bSeries(1),_b2=_bSeries(2),_b3=_bSeries(3);
+  function btSet(fn){
+    let n=0,trig=0,hitT=0,rem=0,hitAll=0,n5=0,trig5=0,hit5=0,rem5=0;
+    for(let i=2;i<N;i++){
+      const dead=fn(i),on=!dead.has(tema(i));
+      n++;if(on)hitAll++;
+      if(dead.size>0){trig++;if(on)hitT++;rem+=49-dead.size;}
+      if(i>=N-50){n5++;if(dead.size>0){trig5++;if(on)hit5++;rem5+=49-dead.size;}}
+    }
+    const rateT=trig?hitT/trig*100:0,baseT=trig?rem/trig/49*100:0;
+    const rate5=trig5?hit5/trig5*100:0,base5=trig5?rem5/trig5/49*100:0;
+    return {n:n,trig:trig,trigRate:+(trig/n*100).toFixed(1),rateT:+rateT.toFixed(1),baseT:+baseT.toFixed(1),edge:+(rateT-baseT).toFixed(1),
+            remAvg:trig?+(rem/trig).toFixed(1):0,
+            n5:n5,trig5:trig5,rate5:+rate5.toFixed(1),base5:+base5.toFixed(1),edge5:+(rate5-base5).toFixed(1)};
+  }
+  function btText(st,dead){
+    const rem=[];for(let n=1;n<=49;n++)if(!dead.has(n))rem.push(String(n).padStart(2,'0'));
+    const e1=(st.edge>=0?'+':'')+st.edge, e5=(st.edge5>=0?'+':'')+st.edge5;
+    let l1='实算回测：触发 '+st.trig+'/'+st.n+'（'+st.trigRate+'%）';
+    l1+= st.trig<20 ? '，样本不足仅参考' : '，命中 '+st.rateT+'%（基线 '+st.baseT+'%，超额 '+e1+'）';
+    let l2= st.n5===0 ? '' : ('<br>近50期：触发 '+st.trig5+'/'+st.n5+(st.trig5<5?'（样本不足）':('，命中 '+st.rate5+'%，超额 '+e5)));
+    const l3= rem.length===49 ? '<br>本期无触发（不杀，49 码全留）'
+      : ('<br>本期剩余 <b>'+rem.length+'</b> 码：<b>'+(rem.join(' ')||'（全杀）')+'</b>');
+    return l1+l2+l3;
+  }
+  const _ST={x3:btSet(_x3),x2:btSet(_x2),x1:btSet(_x1),
+             w2:btSet(_w2),w1:btSet(_w1),h2:btSet(_h2),h1:btSet(_h1),
+             t2:btSet(_t2),t1:btSet(_t1),b3:btSet(_b3),b2:btSet(_b2),b1:btSet(_b1)};
+  const _CR={x3:_x3(curN),x2:_x2(curN),x1:_x1(curN),
+             w2:_w2(curN),w1:_w1(curN),h2:_h2(curN),h1:_h1(curN),
+             t2:_t2(curN),t1:_t1(curN),b3:_b3(curN),b2:_b2(curN),b1:_b1(curN)};
+
+  // 标题
+  h += '<div style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:15px;border-radius:10px;margin-bottom:15px">';
+  h += '<div style="font-size:18px;font-weight:bold;margin-bottom:10px">🐯 杀肖融合 <span style="font-size:14px;opacity:0.8">（第'+(curN+1)+'期）</span></div>';
+  h += '</div>';
+  
+  // 三公式交集
+  h += '<div style="background:linear-gradient(135deg,#ff4757,#c0392b);color:#fff;padding:15px;border-radius:10px;margin-bottom:10px">';
+  h += '<div style="font-size:16px;font-weight:bold">🔥 三公式交集（触发极少）</div>';
+  if(tripleKill.length > 0) {
+    h += '<div style="font-size:24px;margin-top:8px;font-weight:bold">杀：' + tripleKill.map(z => T[z]).join('、') + '</div>';
+  } else {
+    h += '<div style="font-size:15px;margin-top:8px;opacity:0.9">本期无触发</div>';
+  }
+  h += '<div style="font-size:13px;opacity:0.9;margin-top:6px">'+btText(_ST.x3,_CR.x3)+'</div>';
+  h += '</div>';
+  
+  // 两公式交集
+  h += '<div style="background:linear-gradient(135deg,#ffa502,#ff6348);color:#fff;padding:15px;border-radius:10px;margin-bottom:10px">';
+  h += '<div style="font-size:16px;font-weight:bold">⚡ 两公式交集</div>';
+  if(doubleKill.length > 0) {
+    h += '<div style="font-size:22px;margin-top:8px;font-weight:bold">杀：' + doubleKill.map(z => T[z]).join('、') + '</div>';
+  } else {
+    h += '<div style="font-size:15px;margin-top:8px;opacity:0.9">本期无触发</div>';
+  }
+  h += '<div style="font-size:13px;opacity:0.9;margin-top:6px">'+btText(_ST.x2,_CR.x2)+'</div>';
+  h += '</div>';
+  
+  // 并集筛选
+  h += '<div style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:15px;border-radius:10px">';
+  h += '<div style="font-size:16px;font-weight:bold;margin-bottom:10px">📊 并集筛选（4公式全杀）</div>';
+  h += '<div style="font-size:15px">共杀 <b style="color:#ffd700;font-size:18px">' + allKilled.length + '</b> 个：<b style="font-size:16px">' + allKilled.map(z => T[z]).join('、') + '</b></div>';
+  h += '<div style="font-size:15px;margin-top:8px">剩余 <b style="color:#90EE90;font-size:18px">' + remainXiao.length + '</b> 个：<b style="font-size:16px">' + remainXiao.map(z => T[z]).join('、') + '</b></div>';
+  h += '<div style="font-size:13px;opacity:0.9;margin-top:8px">'+btText(_ST.x1,_CR.x1)+'</div>';
+  h += '</div>';
+  
+  // ===== 杀尾融合 =====
+  h += '<div style="background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;padding:15px;border-radius:10px;margin-top:15px">';
+  h += '<div style="font-size:18px;font-weight:bold;margin-bottom:10px">🔢 杀尾融合</div>';
+  h += '<div style="font-size:13px;opacity:0.9">基于2个95%+胜率杀尾公式</div>';
+  
+  h += '<div style="background:rgba(255,165,2,.3);padding:10px;border-radius:8px;margin-bottom:8px">';
+  h += '<div style="font-size:14px;font-weight:bold">⚡ 两公式交集</div>';
+  if(weiDouble.length > 0) {
+    h += '<div style="font-size:20px;margin-top:6px;font-weight:bold">杀尾：' + weiDouble.join('、') + '</div>';
+  } else {
+    h += '<div style="font-size:14px;margin-top:6px;opacity:0.9">本期无触发</div>';
+  }
+  h += '</div>';
+  
+  h += '<div style="background:rgba(255,255,255,.15);padding:10px;border-radius:8px">';
+  h += '<div style="font-size:14px;font-weight:bold">📊 并集筛选（2公式全杀）</div>';
+  h += '<div style="font-size:13px;opacity:0.9;margin-top:4px">'+btText(_ST.w1,_CR.w1)+'</div>';
+  h += '<div style="font-size:15px;margin-top:6px">杀尾 <b style="color:#ffd700">' + weiAllKilled.length + '</b> 个：' + weiAllKilled.join('、') + '</div>';
+  h += '<div style="font-size:15px;margin-top:4px">剩余 <b style="color:#90EE90">' + weiRemain.length + '</b> 个：' + weiRemain.join('、') + '</div>';
+  h += '</div>';
+  
+  h += '</div>';
+  
+  // ===== 杀合融合 =====
+  h += '<div style="background:linear-gradient(135deg,#fa709a,#fee140);color:#333;padding:15px;border-radius:10px;margin-top:15px">';
+  h += '<div style="font-size:18px;font-weight:bold;margin-bottom:10px">➕ 杀合融合</div>';
+  h += '<div style="font-size:13px;opacity:0.8">基于2个97%+胜率杀合公式</div>';
+  
+  h += '<div style="background:rgba(255,255,255,.3);padding:10px;border-radius:8px;margin-bottom:8px">';
+  h += '<div style="font-size:14px;font-weight:bold">⚡ 两公式交集</div>';
+  if(heDouble.length > 0) {
+    h += '<div style="font-size:20px;margin-top:6px;font-weight:bold">杀合：' + heDouble.join('、') + '</div>';
+  } else {
+    h += '<div style="font-size:14px;margin-top:6px;opacity:0.9">本期无触发</div>';
+  }
+  h += '</div>';
+  
+  h += '<div style="background:rgba(255,255,255,.3);padding:10px;border-radius:8px">';
+  h += '<div style="font-size:14px;font-weight:bold">📊 并集筛选（2公式全杀）</div>';
+  h += '<div style="font-size:13px;opacity:0.8;margin-top:4px">'+btText(_ST.h1,_CR.h1)+'</div>';
+  h += '<div style="font-size:15px;margin-top:6px">杀合 <b style="color:#d63031">' + heAllKilled.length + '</b> 个：' + heAllKilled.join('、') + '</div>';
+  h += '<div style="font-size:15px;margin-top:4px">剩余 <b style="color:#00b894">' + heRemain.length + '</b> 个：' + heRemain.join('、') + '</div>';
+  h += '</div>';
+  
+  h += '</div>';
+  
+  // ===== 杀头融合 =====
+  h += '<div style="background:linear-gradient(135deg,#ff9a9e,#fecfef);color:#333;padding:15px;border-radius:10px;margin-top:15px">';
+  h += '<div style="font-size:18px;font-weight:bold;margin-bottom:10px">🔢 杀头融合</div>';
+  h += '<div style="font-size:13px;opacity:0.8">'+btText(_ST.t2,_CR.t2)+'</div>';
+  
+  h += '<div style="background:rgba(255,255,255,.3);padding:10px;border-radius:8px;margin-bottom:8px">';
+  h += '<div style="font-size:14px;font-weight:bold">⚡ 两公式交集</div>';
+  if(touDouble.length > 0) {
+    h += '<div style="font-size:20px;margin-top:6px;font-weight:bold">杀头：' + touDouble.map(t => t + '头').join('、') + '</div>';
+  } else {
+    h += '<div style="font-size:14px;margin-top:6px;opacity:0.9">本期无触发</div>';
+  }
+  h += '</div>';
+  
+  h += '<div style="background:rgba(255,255,255,.3);padding:10px;border-radius:8px">';
+  h += '<div style="font-size:14px;font-weight:bold">📊 并集筛选（2公式全杀）</div>';
+  h += '<div style="font-size:13px;opacity:0.8;margin-top:4px">'+btText(_ST.t1,_CR.t1)+'</div>';
+  h += '<div style="font-size:15px;margin-top:6px">杀头 <b style="color:#d63031">' + touAllKilled.length + '</b> 个：' + touAllKilled.map(t => t + '头').join('、') + '</div>';
+  h += '<div style="font-size:15px;margin-top:4px">剩余 <b style="color:#00b894">' + touRemain.length + '</b> 个：' + touRemain.map(t => t + '头').join('、') + '</div>';
+  h += '</div>';
+  
+  h += '</div>';
+  
+  // ===== 杀半波融合 =====
+  h += '<div style="background:linear-gradient(135deg,#a18cd1,#fbc2eb);color:#333;padding:15px;border-radius:10px;margin-top:15px">';
+  h += '<div style="font-size:18px;font-weight:bold;margin-bottom:10px">🌊 杀半波融合</div>';
+  h += '<div style="font-size:13px;opacity:0.8">'+btText(_ST.b3,_CR.b3)+'</div>';
+  
+  h += '<div style="background:rgba(255,71,87,.3);padding:10px;border-radius:8px;margin-bottom:8px">';
+  h += '<div style="font-size:14px;font-weight:bold">🔥 三公式交集</div>';
+  if(hbTriple.length > 0) {
+    h += '<div style="font-size:20px;margin-top:6px;font-weight:bold">杀：' + hbTriple.map(h => hbNames[h]).join('、') + '</div>';
+  } else {
+    h += '<div style="font-size:14px;margin-top:6px;opacity:0.9">本期无触发</div>';
+  }
+  h += '</div>';
+  
+  h += '<div style="background:rgba(255,165,2,.3);padding:10px;border-radius:8px;margin-bottom:8px">';
+  h += '<div style="font-size:14px;font-weight:bold">⚡ 两公式交集</div>';
+  if(hbDouble.length > 0) {
+    h += '<div style="font-size:18px;margin-top:6px;font-weight:bold">杀：' + hbDouble.map(h => hbNames[h]).join('、') + '</div>';
+  } else {
+    h += '<div style="font-size:14px;margin-top:6px;opacity:0.9">本期无触发</div>';
+  }
+  h += '</div>';
+  
+  h += '<div style="background:rgba(255,255,255,.3);padding:10px;border-radius:8px">';
+  h += '<div style="font-size:14px;font-weight:bold">📊 并集筛选（3公式全杀）</div>';
+  h += '<div style="font-size:13px;opacity:0.8;margin-top:4px">'+btText(_ST.b1,_CR.b1)+'</div>';
+  h += '<div style="font-size:15px;margin-top:6px">杀半波 <b style="color:#d63031">' + hbAllKilled.length + '</b> 个：' + hbAllKilled.map(h => hbNames[h]).join('、') + '</div>';
+  h += '<div style="font-size:15px;margin-top:4px">剩余 <b style="color:#00b894">' + hbRemain.length + '</b> 个：' + hbRemain.map(h => hbNames[h]).join('、') + '</div>';
+  h += '</div>';
+  
+  h += '</div>';
+  
+  // ===== 综合并集：分层杀后剩余号码 =====
+  function calcRemainNums(i, useXiao, useWei, useHe, useTou, useHb) {
+    const kills = [];
+    if(useXiao) {
+      kills.push(killMy3(i), killMy4(i), killMy5(i), killMy6(i));
+    }
+    if(useWei) {
+      kills.push(killWeiW2(i), killWeiW3(i));
+    }
+    if(useHe) {
+      kills.push(killHeH2(i), killHeH3(i));
+    }
+    if(useTou) {
+      kills.push(killTouT1(i), killTouT2(i));
+    }
+    if(useHb) {
+      kills.push(killHB2(i), killHB3(i), killHB4(i));
+    }
+    
+    const remain = [];
+    for(let n = 1; n <= 49; n++) {
+      let killed = false;
+      if(useXiao && new Set([killMy3(i),killMy4(i),killMy5(i),killMy6(i)]).has(zod(n))) killed = true;
+      if(useWei && new Set([killWeiW2(i),killWeiW3(i)]).has(n%10)) killed = true;
+      if(useHe && new Set([killHeH2(i),killHeH3(i)]).has(Math.floor(n/10)+n%10)) killed = true;
+      if(useTou && new Set([killTouT1(i),killTouT2(i)]).has(Math.floor(n/10))) killed = true;
+      if(useHb && new Set([killHB2(i),killHB3(i),killHB4(i)]).has(hbOf(n))) killed = true;
+      if(!killed) remain.push(n);
+    }
+    return remain;
+  }
+  
+  // 回测每一步的胜率和连中
+  function backtestStep(useXiao, useWei, useHe, useTou, useHb) {
+    let hit = 0, total = 0, streak = 0, currentStreak = 0;
+    for(let i = 2; i < N; i++) {
+      const remain = calcRemainNums(i, useXiao, useWei, useHe, useTou, useHb);
+      const t = tema(i);
+      total++;
+      if(remain.includes(t)) {
+        hit++;
+        currentStreak = currentStreak >= 0 ? currentStreak + 1 : 1;
+      } else {
+        currentStreak = currentStreak <= 0 ? currentStreak - 1 : -1;
+      }
+    }
+    const rate = (hit / total * 100).toFixed(1);
+    const streakText = currentStreak >= 0 ? '连中' + currentStreak + '期' : '连输' + Math.abs(currentStreak) + '期';
+    return {rate, streakText, streak: currentStreak};
+  }
+  
+  container.innerHTML = h;
+  // ===== 高胜率结果同步到规律页 =====
+  try{
+    const syncBox = document.getElementById('fusionSync');
+    if(syncBox){
+      let sh='', any=false;
+      if(tripleKill.length){
+        sh += '<div style="background:linear-gradient(135deg,#ff4757,#c0392b);color:#fff;padding:12px;border-radius:10px;margin-bottom:8px"><div style="font-size:13px;opacity:.9">🎯 并集同步 · 三公式杀肖（触发 '+_ST.x3.trig+'/'+_ST.x3.n+'，命中 '+_ST.x3.rateT+'%）</div><div style="font-size:20px;font-weight:bold;margin-top:6px">杀 '+tripleKill.map(z=>T[z]).join('、')+'</div></div>';
+        any=true;
+      }
+
+      if(heDouble.length){
+        sh += '<div style="background:linear-gradient(135deg,#fa709a,#fee140);color:#333;padding:12px;border-radius:10px;margin-bottom:8px"><div style="font-size:13px;opacity:.8">⚡ 并集同步 · 杀合（触发 '+_ST.h2.trig+'/'+_ST.h2.n+'，命中 '+_ST.h2.rateT+'%）</div><div style="font-size:20px;font-weight:bold;margin-top:6px">杀合 '+heDouble.join('、')+'</div></div>';
+        any=true;
+      }
+      if(!any){
+        sh = '<div style="background:rgba(255,255,255,.1);color:#9aa4b2;padding:12px;border-radius:10px;font-size:13px">本期并集页无高胜率触发</div>';
+      }
+      syncBox.innerHTML = sh;
+    }
+  }catch(e){}
+}
 
 function switchView(v){
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
