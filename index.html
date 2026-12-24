@@ -3363,6 +3363,42 @@ window.renderFusionLab=function(C){
   html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠（+上期特＋D序）剩余 '+fin2.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin2.join(' ')+'</span></div>'+liveLine(pickTD.s);
   html+='</div>';
 
+  /* ===== 真实跟踪：自 358 期起逐期记账，不回溯 ===== */
+  const TRK0=2026358;
+  const trk=ex=>{const rec=[];let hit=0,rem=0,cur2=0,mx2=0;
+    for(let i=2;i<NN;i++){
+      if(recs[i].p<TRK0)continue;
+      const K=killSet(i,20,ex),h=K.has(recs[i].ns[6])?0:1;
+      hit+=h;rem+=49-K.size;rec.push([recs[i].p,recs[i].ns[6],49-K.size,h]);
+      if(h){cur2=0;}else{cur2++;if(cur2>mx2)mx2=cur2;}
+    }
+    return {n:rec.length,hit,rem,rec,mx:mx2,lose:cur2};};
+  const tA=trk([]),tD=trk(['T','D']);
+  const trkRow=(lb,t)=>{const n=t.n,r=n?t.hit/n*100:0,net=47*t.hit-t.rem;
+    return '<tr><td style="padding:3px 2px;white-space:nowrap">'+lb+'</td>'
+      +'<td style="text-align:right">'+n+'</td>'
+      +'<td style="text-align:right;color:#E8EFEC">'+(n?(t.hit+'/'+n):'—')+'</td>'
+      +'<td style="text-align:right;color:'+(r>=89?'#7CFC00':(r>=80?'#F59E0B':'#EF4444'))+'">'+(n?r.toFixed(1)+'%':'—')+'</td>'
+      +'<td style="text-align:right;color:#8AA39A">'+(n?t.lose+'/'+t.mx:'—')+'</td>'
+      +'<td style="text-align:right;color:'+(net>=0?'#7CFC00':'#EF4444')+'">'+(n?((net>=0?'+':'')+net):'—')+'</td></tr>';};
+  html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
+  html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">📌 真实跟踪（自 358 期起，不回溯）</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：这两组号码从今天起每期开奖后自动结算，历史成绩一律不计入。</div>';
+  html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11px">';
+  html+='<tr style="color:#8AA39A;font-size:9.5px"><td>规则</td><td style="text-align:right">已结期</td><td style="text-align:right">命中</td><td style="text-align:right">命中率</td><td style="text-align:right">连挂/最长</td><td style="text-align:right">累计净利</td></tr>';
+  html+=trkRow('前 20 剩 29 码',tA);
+  html+=trkRow('全叠 剩 27 码',tD);
+  html+='</table></div>';
+  const det=tA.rec.concat([]).reverse().slice(0,24);
+  if(det.length){
+    html+='<div style="margin-top:8px;font-size:10.5px;color:#8AA39A;line-height:1.7">逐期：'
+      +det.map(x=>'<span style="color:#6C837A">'+x[0]+'</span> 特<span style="color:#C9D6D0">'+pad(x[1])+'</span> 剩'+x[2]+' '+(x[3]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
+  }else{
+    html+='<div style="margin-top:8px;font-size:11px;color:#F59E0B">358 期尚未开奖（今晚 21:32），开奖后自动计入第一期。</div>';
+  }
+  html+='<div style="font-size:10px;color:#6C837A;margin-top:6px">累计净利＝每期（命中 47 − 剩余码数）求和，单位=1 注。</div>';
+  html+='</div>';
+
   /* ===== 杀肖参考（七年每年都在随机线之上） ===== */
   const XREF=[
     {ex:'D2黑白+D1家野+5',yr:[93.7,93.2,92.6,96.7,93.4,95.3],avg:94.3},
