@@ -1717,9 +1717,10 @@ const DRAW = [
   "2026354:6,41,2,49,23,45,24",
   "2026355:5,12,21,20,42,1,6",
   "2026356:39,24,37,26,41,33,40",
-  "2026357:2,24,25,27,14,44,45"
+  "2026357:2,24,25,27,14,44,45",
+  "2026358:23,47,46,20,2,44,11"
 ];
-const DRAW_UPDATE={issue:2026357,time:'2026-12-23 21:32',src:'ai.php 历史开奖记录'};
+const DRAW_UPDATE={issue:2026358,time:'2026-12-24 21:32',src:'ai.php 历史开奖记录'};
 /* ===== 工具函数 ===== */
 const T = {0:'马',1:'蛇',2:'龙',3:'兔',4:'虎',5:'牛',6:'鼠',7:'猪',8:'狗',9:'鸡',10:'猴',11:'羊'};
 const ZMAP = {};[1,13,25,37,49].forEach(n=>ZMAP[n]=0);[2,14,26,38].forEach(n=>ZMAP[n]=1);
@@ -3389,10 +3390,12 @@ window.renderFusionLab=function(C){
   html+=trkRow('前 20 剩 29 码',tA);
   html+=trkRow('全叠 剩 27 码',tD);
   html+='</table></div>';
-  const det=tA.rec.concat([]).reverse().slice(0,24);
+  const det=tA.rec.map((x,ix)=>{const y=tD.rec[ix];return [x[0],x[1],x[2],x[3],y?y[2]:0,y?y[3]:0];}).reverse().slice(0,24);
   if(det.length){
-    html+='<div style="margin-top:8px;font-size:10.5px;color:#8AA39A;line-height:1.7">逐期：'
-      +det.map(x=>'<span style="color:#6C837A">'+x[0]+'</span> 特<span style="color:#C9D6D0">'+pad(x[1])+'</span> 剩'+x[2]+' '+(x[3]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
+    html+='<div style="margin-top:8px;font-size:10.5px;color:#8AA39A;line-height:1.8">逐期：'
+      +det.map(x=>'<span style="color:#6C837A">'+x[0]+'</span> 特<span style="color:#C9D6D0">'+pad(x[1])+'</span>'
+        +' 前20剩'+x[2]+' '+(x[3]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
+        +' <span style="color:#3A4A44">｜</span> 全叠剩'+x[4]+' '+(x[5]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
   }else{
     html+='<div style="margin-top:8px;font-size:11px;color:#F59E0B">358 期尚未开奖（今晚 21:32），开奖后自动计入第一期。</div>';
   }
