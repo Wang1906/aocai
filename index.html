@@ -3309,7 +3309,7 @@ window.renderFusionLab=function(C){
     const h5=H.slice(-50),h10=H.slice(-10);
     return {rate,rem,edge:rate-rem/49*100,minseg:Math.min.apply(null,segs),mx,
       l50:h5.reduce((a,b)=>a+b,0)/h5.length*100,l10:h10.reduce((a,b)=>a+b,0)/h10.length*100,
-      net:rate/100*(47-rem)-(1-rate/100)*rem};
+      net:rate/100*(47-rem)-(1-rate/100)*rem,n,hit};
   };
   const rows=[
     {lb:'票数前 16 码',k:16,ex:[]},
@@ -3324,6 +3324,11 @@ window.renderFusionLab=function(C){
   ];
   rows.forEach(r=>{r.s=stat(r.k,r.ex,r.md);});
   const pick=rows.filter(r=>r.k===20&&r.ex.length===0)[0];
+  const pickTD=rows.filter(r=>r.k===20&&r.ex.length===2)[0];
+  const liveLine=o=>'<div style="margin-top:2px;font-size:10.5px;color:#8AA39A">'+o.n+' 期实算：命中 <b style="color:#E8EFEC">'+o.hit+'/'+o.n+'（'+o.rate.toFixed(1)+'%）</b>'
+    +' <span style="color:#3A4A44">｜</span> 超额 <b style="color:'+(o.edge>=25?'#7CFC00':(o.edge>=15?'#F59E0B':'#EF4444'))+'">'+(o.edge>=0?'+':'')+o.edge.toFixed(1)+'</b>'
+    +' <span style="color:#3A4A44">｜</span> 近50 '+o.l50.toFixed(0)+'% <span style="color:#3A4A44">｜</span> 近10 '+o.l10.toFixed(0)+'%'
+    +' <span style="color:#3A4A44">｜</span> 最长连挂 '+o.mx+' 期 <span style="color:#3A4A44">｜</span> 净利 '+o.net.toFixed(1)+'</div>';
   let html='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-bottom:10px">';
   html+='<div style="font-size:15px;font-weight:bold;color:#7CFC00">🎯 票数前 K 码（固定杀码量）</div>';
   html+='<div style="font-size:11px;color:#8AA39A;margin-top:4px">'+(NN-2)+' 期实算（含最新 '+recs[NN-1].p+' 期）。不再用“≥N 票”阈值——公式池变多后阈值会漂移；改成每期固定杀票数最高的 K 码，剩余码数恒定，方便分档下注。加号两行是在前 20 码之外再叠加。</div>';
@@ -3353,9 +3358,9 @@ window.renderFusionLab=function(C){
   html+='<div style="margin-top:7px;font-size:11.5px"><span style="color:#8AA39A">前 20 码淘汰 20 码</span>'
     +'<div style="margin-top:2px;color:#EF4444"><span style="color:#F5A9A0">'+arr(cur).map(pad).join(' ')+'</span></div></div>';
   html+='<div style="margin-top:7px;font-size:11.5px"><span style="color:#8AA39A">叠加项</span><span style="color:#F59E0B"> · 上期特 '+pad(recs[NN-1].ns[6])+' ｜ D序一肖 '+TZO[window.DZOD(NN)]+'（'+arr(curD).filter(x=>!cur.has(x)).map(pad).join(' ')+'）</span></div>';
-  html+='<div style="margin-top:10px;font-size:12px;color:#7CFC00">前 20 剩余 '+fin.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin.join(' ')+'</span></div>';
+  html+='<div style="margin-top:10px;font-size:12px;color:#7CFC00">前 20 剩余 '+fin.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin.join(' ')+'</span></div>'+liveLine(pick.s);
   const fin2=[];for(let c=1;c<=49;c++)if(!curTD.has(c))fin2.push(pad(c));
-  html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠（+上期特＋D序）剩余 '+fin2.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin2.join(' ')+'</span></div>';
+  html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠（+上期特＋D序）剩余 '+fin2.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin2.join(' ')+'</span></div>'+liveLine(pickTD.s);
   html+='</div>';
 
   /* ===== 杀肖参考（七年每年都在随机线之上） ===== */
