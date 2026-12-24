@@ -3374,7 +3374,7 @@ window.renderFusionLab=function(C){
       if(h){cur2=0;}else{cur2++;if(cur2>mx2)mx2=cur2;}
     }
     return {n:rec.length,hit,rem,rec,mx:mx2,lose:cur2};};
-  const tA=trk([]),tD=trk(['T','D']);
+  const tA=trk([]),tT=trk(['T']),tD=trk(['T','D']);
   const trkRow=(lb,t)=>{const n=t.n,r=n?t.hit/n*100:0,net=47*t.hit-t.rem;
     return '<tr><td style="padding:3px 2px;white-space:nowrap">'+lb+'</td>'
       +'<td style="text-align:right">'+n+'</td>'
@@ -3384,18 +3384,20 @@ window.renderFusionLab=function(C){
       +'<td style="text-align:right;color:'+(net>=0?'#7CFC00':'#EF4444')+'">'+(n?((net>=0?'+':'')+net):'—')+'</td></tr>';};
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
   html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">📌 真实跟踪（自 358 期起，不回溯）</div>';
-  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：这两组号码从今天起每期开奖后自动结算，历史成绩一律不计入。</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：这三组号码从今天起每期开奖后自动结算，历史成绩一律不计入。</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11px">';
   html+='<tr style="color:#8AA39A;font-size:9.5px"><td>规则</td><td style="text-align:right">已结期</td><td style="text-align:right">命中</td><td style="text-align:right">命中率</td><td style="text-align:right">连挂/最长</td><td style="text-align:right">累计净利</td></tr>';
   html+=trkRow('前 20 剩 29 码',tA);
-  html+=trkRow('全叠 剩 27 码',tD);
+  html+=trkRow('前 20＋上期特',tT);
+  html+=trkRow('全叠(+上期特+D序)',tD);
   html+='</table></div>';
-  const det=tA.rec.map((x,ix)=>{const y=tD.rec[ix];return [x[0],x[1],x[2],x[3],y?y[2]:0,y?y[3]:0];}).reverse().slice(0,24);
+  const det=tA.rec.map((x,ix)=>{const y=tT.rec[ix],z=tD.rec[ix];return [x[0],x[1],x[2],x[3],y?y[2]:0,y?y[3]:0,z?z[2]:0,z?z[3]:0];}).reverse().slice(0,24);
   if(det.length){
     html+='<div style="margin-top:8px;font-size:10.5px;color:#8AA39A;line-height:1.8">逐期：'
       +det.map(x=>'<span style="color:#6C837A">'+x[0]+'</span> 特<span style="color:#C9D6D0">'+pad(x[1])+'</span>'
         +' 前20剩'+x[2]+' '+(x[3]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
-        +' <span style="color:#3A4A44">｜</span> 全叠剩'+x[4]+' '+(x[5]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
+        +' <span style="color:#3A4A44">｜</span> +特剩'+x[4]+' '+(x[5]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
+        +' <span style="color:#3A4A44">｜</span> 全叠剩'+x[6]+' '+(x[7]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
   }else{
     html+='<div style="margin-top:8px;font-size:11px;color:#F59E0B">358 期尚未开奖（今晚 21:32），开奖后自动计入第一期。</div>';
   }
@@ -3413,8 +3415,8 @@ window.renderFusionLab=function(C){
     return null;};
   const zcX=new Array(12).fill(0);for(let c=1;c<=49;c++)zcX[zodOf(c)]++;
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
-  html+='<div style="font-size:13px;font-weight:bold;color:#E8EFEC">🔍 杀肖参考（七年每年都在随机线之上）</div>';
-  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">从 16,676 条杀肖公式全库扫描选出，2020–2025 逐年命中率都高于随机线（约 91.7%）。但杀 4 码的保本线是 95.6%，最好一条也只有 −0.6 注/期，只作叠加过滤参考。</div>';
+  html+='<div style="font-size:13px;font-weight:bold;color:#E8EFEC">🔍 杀肖参考（前三行七年每年都在随机线之上）</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">从 16,676 条杀肖公式全库扫描选出，2020–2025 逐年命中率都高于随机线（约 91.7%）。但杀 4 码的保本线是 95.6%，最好一条也只有 −0.6 注/期，只作叠加过滤参考。最后一行「杀上期特肖」不在此列，仅作对照。</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:10.5px">';
   html+='<tr style="color:#8AA39A;font-size:9.5px"><td style="white-space:nowrap">表达式</td><td style="text-align:right">2020</td><td style="text-align:right">2021</td><td style="text-align:right">2022</td><td style="text-align:right">2023</td><td style="text-align:right">2024</td><td style="text-align:right">2025</td><td style="text-align:right">26实算</td><td style="text-align:right">均值</td><td style="text-align:right">净利26</td></tr>';
   let xline='';
@@ -3435,8 +3437,21 @@ window.renderFusionLab=function(C){
       +'<td style="text-align:right;color:#F59E0B">'+o.avg.toFixed(1)+'%</td>'
       +'<td style="text-align:right;color:'+(net2>=0?'#7CFC00':'#EF4444')+'">'+(net2>=0?'+':'')+net2.toFixed(2)+'</td></tr>';
   });
+  let sHit=0,sN=0,sRem=0;
+  for(let i=2;i<NN;i++){ if(recs[i].p<2026001)continue;
+    const zs=zodOf(recs[i-1].ns[6]); sN++; if(zodOf(recs[i].ns[6])!==zs)sHit++; sRem+=49-zcX[zs]; }
+  const r26=sN?sHit/sN*100:0, n26=sN?(47*r26/100-sRem/sN):0;
+  html+='<tr><td style="padding:3px 2px;white-space:nowrap;color:#F59E0B">杀上期特肖（对照）</td>'
+    +[90.7,93.4,91.8,90.1,92.6,92.6].map(v=>'<td style="text-align:right;color:#8AA39A">'+v.toFixed(1)+'</td>').join('')
+    +'<td style="text-align:right;color:#E8EFEC">'+r26.toFixed(1)+'%</td>'
+    +'<td style="text-align:right;color:#F59E0B">91.9%</td>'
+    +'<td style="text-align:right;color:'+(n26>=0?'#7CFC00':'#EF4444')+'">'+(n26>=0?'+':'')+n26.toFixed(2)+'</td></tr>';
   html+='</table></div>';
+  html+='<div style="margin-top:6px;font-size:10px;color:#6C837A;line-height:1.55">杀上期特肖＝杀上期特码所属生肖那 4～5 码。同肖率逐年 9.3/6.6/8.2/9.9/7.4/7.4%，26 年 '+((sN?(1-r26/100)*100:0).toFixed(1))+'%，随机基准 8.16%（4/49）→ 命中 91.9%，低于杀 4 码保本 95.7%，独立用每期 −1.6 注，只在并集里当减码项。</div>';
   html+='<div style="margin-top:9px;font-size:11px;color:#8AA39A">本期（第 '+(NN+1)+' 期）三条杀肖</div>'+xline;
+  const tz=zodOf(recs[NN-1].ns[6]),tcode=[];
+  for(let c=1;c<=49;c++)if(zodOf(c)===tz)tcode.push(c);
+  html+='<div style="margin-top:5px;font-size:11px;color:#8AA39A">上期特肖 → <b style="color:#F59E0B">'+TZO[tz]+'</b>（'+tcode.map(pad).join(' ')+'）<span style="color:#3A4A44">｜</span> 上期特码 '+pad(recs[NN-1].ns[6])+'</div>';
   html+='</div>';
   box.innerHTML=html;
 };
