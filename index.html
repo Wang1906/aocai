@@ -3348,6 +3348,33 @@ window.renderFusionLab=function(C){
   html+='</table></div>';
   html+='<div style="font-size:10.5px;color:#6C837A;margin-top:6px">净利＝每期按剩余码全押、命中按 47 倍结算的期望收益（单位＝1 注）。</div>';
   html+='</div>';
+  /* ===== 杀肖参考的三条公式（提前定义，供下方四肖叠加使用） ===== */
+  const XREF=[
+    {ex:'D2黑白+D1家野+5',yr:[93.7,93.2,92.6,96.7,93.4,95.3],avg:94.3},
+    {ex:'D3波+D0行+D5行+D1头+1',yr:[93.3,93.2,92.9,94.0,94.8,95.1],avg:94.0},
+    {ex:'D2黑白+D1前后+4',yr:[93.7,92.6,92.6,95.1,92.6,94.2],avg:94.0}
+  ];
+  const findX=e=>{for(const pk of ['A','B']){const ar=POOLS[pk].xiao||[];
+    for(let t=0;t<ar.length;t++){try{if(poolExpr(ar[t])===e)return ar[t];}catch(_e){}}}
+    return null;};
+  const zcX=new Array(12).fill(0);for(let c=1;c<=49;c++)zcX[zodOf(c)]++;
+  /* 四肖杀集 = 三条杀肖公式当期的肖 + 上期特肖 */
+  const xKill4=i=>{const s=new Set();
+    XREF.forEach(o=>{const e=findX(o.ex);if(!e)return;const pr=poolPred(e,'xiao',i);
+      for(let c=1;c<=49;c++)if(zodOf(c)===pr.v)s.add(c);});
+    const pz=zodOf(recs[i-1].ns[6]);for(let c=1;c<=49;c++)if(zodOf(c)===pz)s.add(c);
+    return s;};
+  const stat4=()=>{const H=[],RM=[];
+    for(let i=2;i<NN;i++){const K=killSet(i,20,['T','D']);xKill4(i).forEach(c=>K.add(c));
+      H.push(K.has(recs[i].ns[6])?0:1);RM.push(49-K.size);}
+    const n=H.length,hit=H.reduce((a,b)=>a+b,0),rate=hit/n*100,rem=RM.reduce((a,b)=>a+b,0)/n;
+    const segs=[];for(let j=0;j<n;j+=50){const q=H.slice(j,j+50);segs.push(q.reduce((a,b)=>a+b,0)/q.length*100);}
+    let mx=0,c2=0;H.forEach(x=>{c2=x?0:c2+1;if(c2>mx)mx=c2;});
+    const h5=H.slice(-50),h10=H.slice(-10);
+    return {rate,rem,edge:rate-rem/49*100,minseg:Math.min.apply(null,segs),mx,
+      l50:h5.reduce((a,b)=>a+b,0)/h5.length*100,l10:h10.reduce((a,b)=>a+b,0)/h10.length*100,
+      net:rate/100*(47-rem)-(1-rate/100)*rem,n,hit};};
+
   const cur=killSet(NN,20,[]);
   const curT=killSet(NN,20,['T']),curD=killSet(NN,20,['D']),curTD=killSet(NN,20,['T','D']);
   const arr=K=>Array.from(K).sort((a,b)=>a-b);
@@ -3362,6 +3389,10 @@ window.renderFusionLab=function(C){
   html+='<div style="margin-top:10px;font-size:12px;color:#7CFC00">前 20 剩余 '+fin.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin.join(' ')+'</span></div>'+liveLine(pick.s);
   const fin2=[];for(let c=1;c<=49;c++)if(!curTD.has(c))fin2.push(pad(c));
   html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠（+上期特＋D序）剩余 '+fin2.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin2.join(' ')+'</span></div>'+liveLine(pickTD.s);
+  const cur4=new Set(curTD);xKill4(NN).forEach(c=>cur4.add(c));
+  const fin4=[];for(let c=1;c<=49;c++)if(!cur4.has(c))fin4.push(pad(c));
+  const s4=stat4();
+  html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠＋杀这四肖剩余 '+fin4.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin4.join(' ')+'</span></div>'+liveLine(s4);
   html+='</div>';
 
   /* ===== 真实跟踪：自 358 期起逐期记账，不回溯 ===== */
@@ -3374,7 +3405,16 @@ window.renderFusionLab=function(C){
       if(h){cur2=0;}else{cur2++;if(cur2>mx2)mx2=cur2;}
     }
     return {n:rec.length,hit,rem,rec,mx:mx2,lose:cur2};};
-  const tA=trk([]),tT=trk(['T']),tD=trk(['T','D']);
+  const trkX=()=>{const rec=[];let hit=0,rem=0,cur2=0,mx2=0;
+    for(let i=2;i<NN;i++){
+      if(recs[i].p<TRK0)continue;
+      const K=killSet(i,20,['T','D']);xKill4(i).forEach(c=>K.add(c));
+      const h=K.has(recs[i].ns[6])?0:1;
+      hit+=h;rem+=49-K.size;rec.push([recs[i].p,recs[i].ns[6],49-K.size,h]);
+      if(h){cur2=0;}else{cur2++;if(cur2>mx2)mx2=cur2;}
+    }
+    return {n:rec.length,hit,rem,rec,mx:mx2,lose:cur2};};
+  const tA=trk([]),tT=trk(['T']),tD=trk(['T','D']),tX=trkX();
   const trkRow=(lb,t)=>{const n=t.n,r=n?t.hit/n*100:0,net=47*t.hit-t.rem;
     return '<tr><td style="padding:3px 2px;white-space:nowrap">'+lb+'</td>'
       +'<td style="text-align:right">'+n+'</td>'
@@ -3384,20 +3424,22 @@ window.renderFusionLab=function(C){
       +'<td style="text-align:right;color:'+(net>=0?'#7CFC00':'#EF4444')+'">'+(n?((net>=0?'+':'')+net):'—')+'</td></tr>';};
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
   html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">📌 真实跟踪（自 358 期起，不回溯）</div>';
-  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：这三组号码从今天起每期开奖后自动结算，历史成绩一律不计入。</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：这四组号码从今天起每期开奖后自动结算，历史成绩一律不计入。</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11px">';
   html+='<tr style="color:#8AA39A;font-size:9.5px"><td>规则</td><td style="text-align:right">已结期</td><td style="text-align:right">命中</td><td style="text-align:right">命中率</td><td style="text-align:right">连挂/最长</td><td style="text-align:right">累计净利</td></tr>';
   html+=trkRow('前 20 剩 29 码',tA);
   html+=trkRow('前 20＋上期特',tT);
   html+=trkRow('全叠(+上期特+D序)',tD);
+  html+=trkRow('全叠＋杀这四肖',tX);
   html+='</table></div>';
-  const det=tA.rec.map((x,ix)=>{const y=tT.rec[ix],z=tD.rec[ix];return [x[0],x[1],x[2],x[3],y?y[2]:0,y?y[3]:0,z?z[2]:0,z?z[3]:0];}).reverse().slice(0,24);
+  const det=tA.rec.map((x,ix)=>{const y=tT.rec[ix],z=tD.rec[ix],w=tX.rec[ix];return [x[0],x[1],x[2],x[3],y?y[2]:0,y?y[3]:0,z?z[2]:0,z?z[3]:0,w?w[2]:0,w?w[3]:0];}).reverse().slice(0,24);
   if(det.length){
     html+='<div style="margin-top:8px;font-size:10.5px;color:#8AA39A;line-height:1.8">逐期：'
       +det.map(x=>'<span style="color:#6C837A">'+x[0]+'</span> 特<span style="color:#C9D6D0">'+pad(x[1])+'</span>'
         +' 前20剩'+x[2]+' '+(x[3]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
         +' <span style="color:#3A4A44">｜</span> +特剩'+x[4]+' '+(x[5]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
-        +' <span style="color:#3A4A44">｜</span> 全叠剩'+x[6]+' '+(x[7]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
+        +' <span style="color:#3A4A44">｜</span> 全叠剩'+x[6]+' '+(x[7]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
+        +' <span style="color:#3A4A44">｜</span> 四肖剩'+x[8]+' '+(x[9]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
   }else{
     html+='<div style="margin-top:8px;font-size:11px;color:#F59E0B">358 期尚未开奖（今晚 21:32），开奖后自动计入第一期。</div>';
   }
@@ -3405,15 +3447,6 @@ window.renderFusionLab=function(C){
   html+='</div>';
 
   /* ===== 杀肖参考（七年每年都在随机线之上） ===== */
-  const XREF=[
-    {ex:'D2黑白+D1家野+5',yr:[93.7,93.2,92.6,96.7,93.4,95.3],avg:94.3},
-    {ex:'D3波+D0行+D5行+D1头+1',yr:[93.3,93.2,92.9,94.0,94.8,95.1],avg:94.0},
-    {ex:'D2黑白+D1前后+4',yr:[93.7,92.6,92.6,95.1,92.6,94.2],avg:94.0}
-  ];
-  const findX=e=>{for(const pk of ['A','B']){const ar=POOLS[pk].xiao||[];
-    for(let t=0;t<ar.length;t++){try{if(poolExpr(ar[t])===e)return ar[t];}catch(_e){}}}
-    return null;};
-  const zcX=new Array(12).fill(0);for(let c=1;c<=49;c++)zcX[zodOf(c)]++;
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
   html+='<div style="font-size:13px;font-weight:bold;color:#E8EFEC">🔍 杀肖参考（前三行七年每年都在随机线之上）</div>';
   html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">从 16,676 条杀肖公式全库扫描选出，2020–2025 逐年命中率都高于随机线（约 91.7%）。但杀 4 码的保本线是 95.6%，最好一条也只有 −0.6 注/期，只作叠加过滤参考。最后一行「杀上期特肖」不在此列，仅作对照。</div>';
