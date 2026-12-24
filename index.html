@@ -3392,7 +3392,33 @@ window.renderFusionLab=function(C){
   const cur4=new Set(curTD);xKill4(NN).forEach(c=>cur4.add(c));
   const fin4=[];for(let c=1;c<=49;c++)if(!cur4.has(c))fin4.push(pad(c));
   const s4=stat4();
-  html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠＋杀这四肖剩余 '+fin4.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin4.join(' ')+'</span></div>'+liveLine(s4);
+  html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠＋杀这四肖剩余 '+fin4.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin4.join(' ')+'</span>'
+    +(fin4.length<=20?' <b style="color:#7CFC00;font-size:11px">✅ 20 码内 · 本期可下注</b>':' <b style="color:#8AA39A;font-size:11px">— 超 20 码 · 本期跳过</b>')+'</div>'+liveLine(s4);
+  html+='</div>';
+
+  /* ===== 20 码内可下注区间：只看胜率 ===== */
+  const gate=ex=>{const I={n:0,h:0,r:0},O={n:0,h:0,r:0};
+    for(let i=2;i<NN;i++){const K=killSet(i,20,ex);if(ex.indexOf('X')>=0)xKill4(i).forEach(c=>K.add(c));
+      const rem=49-K.size,hit=K.has(recs[i].ns[6])?0:1;
+      const o=rem<=20?I:O;o.n++;o.h+=hit;o.r+=rem;}
+    return {I,O};};
+  const gD=gate(['T','D','X']),gD2=gate(['T','D']);
+  const gRow=(lb,g)=>{const a=g.I,b=g.O,tn=a.n+b.n,ar=a.n?a.h/a.n*100:0,br=b.n?b.h/b.n*100:0;
+    return '<tr><td style="padding:3px 2px;white-space:nowrap">'+lb+'</td>'
+      +'<td style="text-align:right;color:#8AA39A">'+a.n+'（'+Math.round(a.n/tn*100)+'%）</td>'
+      +'<td style="text-align:right;color:#6C837A">'+(a.n?(a.r/a.n).toFixed(1):'—')+'</td>'
+      +'<td style="text-align:right;color:'+(ar>=80?'#7CFC00':(ar>=70?'#F59E0B':'#EF4444'))+'">'+(a.n?(a.h+'/'+a.n+' = '+ar.toFixed(1)+'%'):'本期无 ≤20 码')+'</td>'
+      +'<td style="text-align:right;color:#8AA39A">'+b.n+'</td>'
+      +'<td style="text-align:right;color:#6C837A">'+(b.n?br.toFixed(1)+'%':'—')+'</td></tr>';};
+  html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
+  html+='<div style="font-size:13px;font-weight:bold;color:#E8EFEC">🎚 20 码内可下注区间（只看胜率）</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">把历史上所有期按“剩余是否 ≤20 码”切开，各段单独算命中率。≤20 码的期才是能下注的期，>20 码一律跳过。</div>';
+  html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11px">';
+  html+='<tr style="color:#8AA39A;font-size:9.5px"><td>规则</td><td style="text-align:right">≤20 码期数</td><td style="text-align:right">平均剩余</td><td style="text-align:right">这些期命中率</td><td style="text-align:right">&gt;20 码期数</td><td style="text-align:right">其命中率</td></tr>';
+  html+=gRow('全叠＋杀四肖',gD);
+  html+=gRow('全叠(+上期特+D序)',gD2);
+  html+='</table></div>';
+  html+='<div style="font-size:10px;color:#6C837A;margin-top:6px">口径同上方“356 期实算”（2026 年内，票数冷启动）。本期第 '+(NN+1)+' 期：全叠剩 '+(49-curTD.size)+' 码、四肖剩 '+fin4.length+' 码。</div>';
   html+='</div>';
 
   /* ===== 真实跟踪：自 358 期起逐期记账，不回溯 ===== */
@@ -3439,7 +3465,7 @@ window.renderFusionLab=function(C){
         +' 前20剩'+x[2]+' '+(x[3]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
         +' <span style="color:#3A4A44">｜</span> +特剩'+x[4]+' '+(x[5]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
         +' <span style="color:#3A4A44">｜</span> 全叠剩'+x[6]+' '+(x[7]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
-        +' <span style="color:#3A4A44">｜</span> 四肖剩'+x[8]+' '+(x[9]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
+        +' <span style="color:#3A4A44">｜</span> 四肖剩'+x[8]+(x[8]<=20?'<span style="color:#7CFC00;font-size:9px">注</span>':'')+' '+(x[9]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
   }else{
     html+='<div style="margin-top:8px;font-size:11px;color:#F59E0B">358 期尚未开奖（今晚 21:32），开奖后自动计入第一期。</div>';
   }
