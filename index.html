@@ -3153,7 +3153,7 @@ window.renderFusionLab=function(C){
     const h5=H.slice(-50),h10=H.slice(-10);
     return {rate,rem,edge:rate-rem/49*100,minseg:Math.min.apply(null,segs),mx,
       l50:h5.reduce((a,b)=>a+b,0)/h5.length*100,l10:h10.reduce((a,b)=>a+b,0)/h10.length*100,
-      net:rate/100*(47-rem)-(1-rate/100)*rem,n,hit};
+      net:rate/100*(47-rem)-(1-rate/100)*rem,n,hit,H};
   };
   const rows=[
     {lb:'票数前 16 码',k:16,ex:[]},
@@ -3173,7 +3173,25 @@ window.renderFusionLab=function(C){
     +' <span style="color:#3A4A44">｜</span> 超额 <b style="color:'+(o.edge>=25?'#7CFC00':(o.edge>=15?'#F59E0B':'#EF4444'))+'">'+(o.edge>=0?'+':'')+o.edge.toFixed(1)+'</b>'
     +' <span style="color:#3A4A44">｜</span> 近50 '+o.l50.toFixed(0)+'% <span style="color:#3A4A44">｜</span> 近10 '+o.l10.toFixed(0)+'%'
     +' <span style="color:#3A4A44">｜</span> 最长连挂 '+o.mx+' 期 <span style="color:#3A4A44">｜</span> 净利 '+o.net.toFixed(1)+'</div>';
+  var _GH=(pickTD&&pickTD.s&&pickTD.s.H)?pickTD.s.H:[];
+  var _G30=_GH.slice(-30),_GHit=0,_i2;
+  for(_i2=0;_i2<_G30.length;_i2++)_GHit+=_G30[_i2];
+  var _GWin=_G30.length,_GR=_GWin?(_GHit/_GWin*100):0;
+  var _GLast=_GH.length?_GH[_GH.length-1]:1,_GPrev=_GH.length>1?_GH[_GH.length-2]:1;
+  var _GRem=49-killSet(NN,20,['T','D']).size;
+  var _GOn=(_GHit>=20),_GWait=(_GHit>=18&&_GHit<20);
+  var _GBet=_GOn?(((_GLast===0)&&(_GPrev===1))?20:10):0;
+  var _GC=_GOn?'#7CFC00':(_GWait?'#F59E0B':'#EF4444');
+  var _GT=_GOn?'🟢 可下注':(_GWait?'🟡 观望':'🔴 停手');
+  var gate='<div style="background:linear-gradient(135deg,#0E1513,#16211D);border:1px solid '+_GC+'66;border-radius:10px;padding:12px;margin-bottom:10px">'
+    +'<div style="font-size:13px;font-weight:bold;color:#E8EFEC">⚙️ 下注闸门 · 全叠口径（前20＋上期特＋D序）</div>'
+    +'<div style="margin-top:7px;font-size:12px;color:#8AA39A">最近 '+_GWin+' 期命中 <b style="color:#E8EFEC;font-size:16px">'+_GHit+'/'+_GWin+'</b> = <b style="color:'+_GC+';font-size:15px">'+_GR.toFixed(1)+'%</b>'
+    +' <span style="color:#3A4A44">｜</span> 门槛 ≥20 期 <span style="color:#3A4A44">｜</span> <b style="color:'+_GC+';font-size:14px">'+_GT+'</b></div>'
+    +'<div style="margin-top:7px;font-size:12.5px;color:#E8EFEC">'+(_GOn?('本期 <b>'+_GRem+' 码 × '+_GBet+' 元 = '+(_GRem*_GBet)+' 元</b>　'+( _GLast?'（上期中 → 10 元）':'（上期错 → 20 元）')):('本期不下注，空仓等回到 ≥20 期（上期'+( _GLast?'中':'错')+'）'))+'</div>'
+    +'<div style="margin-top:6px;font-size:10.5px;color:#6C837A;line-height:1.55">近 30 期滚动判断，不看盈亏：≥20 期打 ／ 18–19 期观望 ／ ≤17 期停手。错 1 期下期每码 20 元，再错立即回 10 元，永不翻第三次。</div>'
+    +'</div>';
   let html='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-bottom:10px">';
+  html=gate+html;
   html+='<div style="font-size:15px;font-weight:bold;color:#7CFC00">🎯 票数前 K 码（固定杀码量）</div>';
   html+='<div style="font-size:11px;color:#8AA39A;margin-top:4px">'+(NN-2)+' 期实算（含最新 '+recs[NN-1].p+' 期）。不再用“≥N 票”阈值——公式池变多后阈值会漂移；改成每期固定杀票数最高的 K 码，剩余码数恒定，方便分档下注。加号两行是在前 20 码之外再叠加。</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11px">';
