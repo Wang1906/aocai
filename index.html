@@ -1003,7 +1003,15 @@ window.addEventListener('load', ()=>{
       <p class="muted" style="margin:4px 0 8px">杀码公式各自只杀 1 个号，按“同一个号被多少条公式集火”分档。命中=特码没落在被杀号里。</p>
       <div id="fireBody"><p class="muted">计算中…</p></div>
     </div>
-    <div id="voteList"></div>
+    <div class="card" id="zvStatCard">
+      <h3>🐲 生肖统计 · 第<span id="zvPeriod">--</span>期</h3>
+      <p class="muted" style="margin:4px 0 8px">只统计「近50期胜率高于随机基准 91.8%」的杀一肖公式（现行 <span id="zvUsed">--</span> 条参与）；每期杀票数最高的生肖。</p>
+      <div id="zvStat"></div>
+    </div>
+    <div class="card" id="zvTrackCard">
+      <h3>📈 实时胜率（自 360 期起，不回溯）</h3>
+      <div id="zvTrack"></div>
+    </div>
   </section>
   <!-- ===== 视图：冷热/遗漏 ===== -->
   <section class="view" id="view-hot">
@@ -4088,35 +4096,119 @@ function renderFire(){
   h+='<p class="muted" style="margin:10px 0 0;font-size:11px">口径：池内 '+MA_POOL.length+' 条（已剔除胜率低于随机基准 98% 的公式），票数=当期指向同一号码的条数；安全线取“近50期累计命中率≥90%”的最小票数档，每期自动重算；加权线按同一杀码数量、改按公式权重取号。</p>';
   body.innerHTML=h;
 }
+/* ===== 生肖投票（实时版）：只用近50期胜率高于随机基准的杀一肖公式 → 每期杀票数最高的肖 ===== */
+const ZV_BASE=91.8, ZV_FROM=2026360;
+const ZV_ORDER=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+window.__ZV=window.__ZV||{};
+function zvPool(){
+  if(window.__ZVP)return window.__ZVP;
+  const list=[];
+  FORMULAS.forEach(f=>{
+    if(normType(f.type)!=='xiao')return;
+    if(HIDDEN_TYPES.indexOf(f.type)>=0)return;
+    if(!f.__H){
+      const H=new Uint8Array(N+2);
+      for(let i=1;i<N;i++){try{H[i]=f.fn(i).hit(tema(i))?1:0;}catch(e){H[i]=0;}}
+      f.__H=H;
+    }
+    list.push(f);
+  });
+  window.__ZVP=list;return list;
+}
+function zvCalc(i){
+  if(window.__ZV[i])return window.__ZV[i];
+  const vc={};let used=0,total=0;
+  zvPool().forEach(f=>{
+    const a=Math.max(1,i-50);let h=0;
+    for(let j=a;j<i;j++)h+=f.__H[j];
+    const rate=i>a?h/(i-a)*100:0;
+    if(!(rate>ZV_BASE))return;
+    let p;try{p=f.fn(i);}catch(e){return;}
+    if(!p||p.v==null)return;
+    used++;
+    (Array.isArray(p.v)?p.v:[p.v]).forEach(z=>{const k=T[z];if(k){vc[k]=(vc[k]||0)+1;total++;}});
+  });
+  const r={vc,used,total};window.__ZV[i]=r;return r;
+}
+function zvKillList(vc,tiers){
+  const vs=Object.values(vc);if(!vs.length)return [];
+  const lv=Array.from(new Set(vs)).sort((a,b)=>b-a).slice(0,(tiers||1));
+  return ZV_ORDER.filter(z=>lv.indexOf(vc[z]||0)>=0);
+}
+function zvCodes(zs){
+  const out=[];
+  for(let n=1;n<=49;n++)if(zs.indexOf(T[zod(n)])>=0)out.push(n);
+  return out;
+}
+function zvTrackRows(tiers){
+  const rows=[];
+  for(let i=1;i<N;i++){
+    const q=recs[i].p%1000;
+    if(recs[i].p<ZV_FROM)continue;
+    const c=zvCalc(i);
+    const ks=zvKillList(c.vc,tiers||1);if(!ks.length)continue;
+    const t=tema(i);
+    rows.push({q,ks,t,codes:zvCodes(ks).length,ok:ks.indexOf(T[zod(t)])<0});
+  }
+  return rows;
+}
+function zvSummary(tiers){
+  const rows=zvTrackRows(tiers);
+  const n=rows.length, hit=rows.filter(r=>r.ok).length;
+  let run=0,mx=0;rows.forEach(r=>{if(r.ok)run=0;else{run++;if(run>mx)mx=run;}});
+  const avgK=n?rows.reduce((a,r)=>a+r.codes,0)/n:0;
+  const rem=n?49-avgK:0;
+  const rate=n?hit/n*100:0;
+  return {rows,n,hit,mx,avgK,rem,rate,net:n?47*rate/100-rem:0};
+}
+function renderZodVote(){
+  const nx=curPeriod();
+  const pe=document.getElementById('zvPeriod');if(pe)pe.textContent=nx;
+  const cur=zvCalc(N);
+  const ue=document.getElementById('zvUsed');if(ue)ue.textContent=cur.used;
+  const vc=cur.vc, maxv=Math.max(0,...Object.values(vc));
+  const groups={};
+  Object.keys(T).forEach(z=>{const nm=T[z];const v=vc[nm]||0;(groups[v]=groups[v]||[]).push(nm);});
+  let h='<div style="font-size:11.5px;color:#8AA39A;margin-bottom:6px">生肖统计结果【共'+cur.total+'次】</div>';
+  h+='<div style="line-height:1.95;font-size:13px">';
+  Object.keys(groups).map(Number).sort((a,b)=>b-a).forEach(v=>{
+    const zs=ZV_ORDER.filter(z=>groups[v].indexOf(z)>=0);
+    const hot=(v===maxv&&v>0);
+    h+='<div><span style="color:#F59E0B;font-weight:700">〖'+String(v).padStart(2,'0')+'次〗</span>: '
+      +zs.map(z=>hot?'<b style="color:#ff6b6b">'+z+'</b>':'<span style="color:#C9D6D0">'+z+'</span>').join(' ')+'</div>';
+  });
+  h+='</div>';
+  const ks=zvKillList(vc), codes=zvCodes(ks);
+  h+='<div style="margin-top:10px;padding:10px;border-radius:8px;background:rgba(231,76,60,.12);border:1px solid #e74c3c">'
+   +'<div style="font-size:13px;font-weight:700;color:#ff6b6b">本期杀肖：'+(ks.length?ks.join(' '):'（无）')+'　共 '+codes.length+' 码</div>'
+   +'<div style="margin-top:4px;font-size:13px">杀：<b>'+codes.map(n=>String(n).padStart(2,'0')).join(' ')+'</b><span class="muted"> → 剩 '+(49-codes.length)+' 码</span></div>'
+   +'<div style="margin-top:6px;font-size:12px;color:#F59E0B">只杀第一档；若杀前两档（'+zvKillList(vc,2).join('')+'）共 '+zvCodes(zvKillList(vc,2)).length+' 码 → 剩 '+(49-zvCodes(zvKillList(vc,2)).length)+' 码</div>'
+   +'<div class="muted" style="margin-top:4px;font-size:11px">命中=特码不在被杀的肖里；净利口径＝47×胜率 − 剩码</div></div>';
+  document.getElementById('zvStat').innerHTML=h;
+
+  const s1=zvSummary(1), s2=zvSummary(2), s3=zvSummary(3);
+  const cls=o=>o.net>0?'#7CFC00':'#EF4444';
+  const rowHtml=(lb,o)=>'<div style="padding:5px 0;border-top:1px solid #1F2B27;font-size:11.5px;line-height:1.75">'
+    +'<b>'+lb+'</b>　剩 <b>'+(o.n?o.rem.toFixed(1):'--')+'</b> 码'
+    +'　胜率 <b style="color:'+(o.n?cls(o):'#8AA39A')+'">'+(o.n?o.rate.toFixed(1)+'%':'--')+'</b>'
+    +'<span style="font-size:10px;color:#6C837A">（'+(o.n?o.hit+'/'+o.n:'0 期')+'）</span>'
+    +'　连挂 <b>'+o.mx+'</b>'
+    +'　净利 <b style="color:'+(o.n?cls(o):'#8AA39A')+'">'+(o.n?o.net.toFixed(2):'--')+'</b></div>';
+  let t=rowHtml('杀第一档',s1)+rowHtml('杀前两档',s2)+rowHtml('杀前三档',s3);
+  if(!s1.n){
+    t+='<div class="muted" style="font-size:12px;margin-top:8px">第 360 期还没开奖，暂无记录；开奖后自动计入，历史不回溯。</div>';
+  }else{
+    t+='<div style="font-size:11.5px;line-height:1.9;color:#C9D6D0;margin-top:8px">';
+    s1.rows.slice(-12).reverse().forEach(r=>{
+      t+='<div>'+r.q+' 期 杀 '+r.ks.join('')+'（'+r.codes+'码）｜开 '+String(r.t).padStart(2,'0')+' '+T[zod(r.t)]+' <b style="color:'+(r.ok?'#7CFC00':'#EF4444')+'">'+(r.ok?'中':'错')+'</b></div>';
+    });
+    t+='</div>';
+  }
+  document.getElementById('zvTrack').innerHTML=t;
+}
 function renderVote(){
   renderFire();
-  let h='<div class="tip">'+curPeriod()+'期 · 投票规则：只数现行公式库里指向该杀项的公式条数，已删除的公式不计；"码数"=该杀项杀掉的号数。</div>';
-  VOTE_TYPES.forEach(([t,tn])=>{
-    const st=voteStats(t);
-    const pool=st.pool;
-    const entries=Object.entries(st.vc);
-    if(entries.length===0)return;
-    const rows=entries.map(([k,cnt])=>{
-      let kc=0;
-      const kf=VOTE_KILL[t];
-      if(kf){for(let n=1;n<=49;n++){if(kf(k,n))kc++;}}
-      return {k,cnt,kc};
-    });
-    rows.sort((a,b)=>b.cnt-a.cnt||String(a.k).localeCompare(String(b.k),'zh'));
-    const max=rows[0].cnt;
-    h+='<div class="card"><h3>'+tn+' <span class="muted">(现行公式 '+pool.length+' 条)</span></h3>';
-    h+='<div class="vote-rows">';
-    rows.forEach((r)=>{
-      const on=(r.cnt===max);
-      h+='<div class="vote-row'+(on?' on':'')+'"><span class="vk">'+r.k+(on?' <span style="font-size:10px;color:#7CFC00">第一</span>':'')+'</span>'
-        +'<div class="vbar"><i style="width:'+Math.round(r.cnt/max*100)+'%"></i></div>'
-        +'<span class="vc">'+r.cnt+'票</span>'
-        +'<span style="font-size:12px;color:#8AA39A;margin-left:6px">'+r.kc+'码</span></div>';
-    });
-    h+='</div></div>';
-  });
-  h+='<p class="muted" style="margin-top:8px">口径：票数=现行公式库中预测该杀项的公式条数（已删除的公式不参与），杀二肖按两肖各计 1 票；页面不再显示胜率。</p>';
-  document.getElementById('voteList').innerHTML=h;
+  renderZodVote();
 }
 /* ===== 杀码助手 ===== */
 let smSel=[];
