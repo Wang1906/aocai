@@ -4300,7 +4300,7 @@ function renderZodVote(){
    +'<div class="muted" style="margin-top:4px;font-size:11px">命中=特码不在被杀的肖里；净利口径＝47×胜率 − 剩码</div></div>';
   document.getElementById('zvStat').innerHTML=h;
 
-  const s1=zvSummary(1), s2=zvSummary(2), s3=zvSummary(3);
+  const s1=zvSummary(1), s2=zvSummary(2);
   const cls=o=>o.net>0?'#7CFC00':'#EF4444';
   const rowHtml=(lb,o)=>'<div style="padding:5px 0;border-top:1px solid #1F2B27;font-size:11.5px;line-height:1.75">'
     +'<b>'+lb+'</b>　剩 <b>'+(o.n?o.rem.toFixed(1):'--')+'</b> 码'
@@ -4308,7 +4308,7 @@ function renderZodVote(){
     +'<span style="font-size:10px;color:#6C837A">（'+(o.n?o.hit+'/'+o.n:'0 期')+'）</span>'
     +'　连挂 <b>'+o.mx+'</b>'
     +'　净利 <b style="color:'+(o.n?cls(o):'#8AA39A')+'">'+(o.n?o.net.toFixed(2):'--')+'</b></div>';
-  let t=rowHtml('杀第一档',s1)+rowHtml('杀前两档',s2)+rowHtml('杀前三档',s3);
+  let t=rowHtml('杀第一档',s1)+rowHtml('杀前两档',s2);
   if(!s1.n){
     t+='<div class="muted" style="font-size:12px;margin-top:8px">第 360 期还没开奖，暂无记录；开奖后自动计入，历史不回溯。</div>';
   }else{
