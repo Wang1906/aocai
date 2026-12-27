@@ -3125,6 +3125,21 @@ window.renderFusionLab=function(C){
   const NN=(window.recs?window.recs.length:(C._N||0));
   const pad=n=>String(n).padStart(2,'0');
   const TZO=['马','蛇','龙','兔','虎','牛','鼠','猪','狗','鸡','猴','羊'];
+  const _pid=i=>(i<NN?recs[i].p:(recs[NN-1].p+1));
+  const _dsx=n=>{n=Math.abs(n);while(n>9)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n;};
+  const _hw=n=>String(n).split('').reduce((a,b)=>a+ +b,0)%10;
+  const _wv=n=>[1,3,2][bose(n)];
+  const _sg=n=>(n<=16?1:(n<=33?2:3));
+  const KXF=[
+    {nm:'合位版：平⑤合+平②头+10',star:0,fn:i=>{const p=recs[i-1].ns;return (Math.floor(p[4]/10)+p[4]%10+Math.floor(p[1]/10)+10)%12;}},
+    {nm:'平四版：平③波+特尾+平②头+3',star:0,fn:i=>{const p=recs[i-1].ns;return (bose(p[2])+p[6]%10+Math.floor(p[1]/10)+3)%12;}},
+    {nm:'平六版：平②波×3+平⑤头+1',star:0,fn:i=>{const p=recs[i-1].ns;return (bose(p[1])*3+Math.floor(p[4]/10)+1)%12;}},
+    {nm:'交叉版：平①波+上上期平④头+7',star:0,fn:i=>{if(i<2)return -1;const d1=recs[i-1].ns,d2=recs[i-2].ns;return (bose(d1[0])+Math.floor(d2[3]/10)+7)%12;}},
+    {nm:'★期合数+平②④⑤合尾+平③尾+6',star:1,fn:i=>{const p=recs[i-1].ns,q=_dsx(_pid(i));return (q+_hw(p[1])+_hw(p[3])+_hw(p[4])+p[2]%10+6)%12;}},
+    {nm:'★平①尾+平③尾+特段+3',star:1,fn:i=>{const p=recs[i-1].ns;return (p[0]%10+p[2]%10+_sg(p[6])+3)%12;}},
+    {nm:'★期合尾+期合数+平⑤合尾+平①尾+平⑤号+3',star:1,fn:i=>{const p=recs[i-1].ns,id=_pid(i),q=_dsx(id),qt=String(id).split('').reduce((a,b)=>a+ +b,0)%10;return (qt+q+_hw(p[4])+p[0]%10+p[4]%12+3)%12;}},
+    {nm:'★平②④合尾+平⑤波+特十位+10',star:1,fn:i=>{const p=recs[i-1].ns;return (_hw(p[1])+_hw(p[3])+_wv(p[4])+Math.floor(p[6]/10)+10)%12;}}
+  ];
   const VOTE=[];
   for(let i=2;i<=NN;i++)VOTE[i]=window.labVotes(i);
   const topK=(v,k)=>{const a=[];for(let c=1;c<=49;c++)a.push([c,v[c]]);
@@ -3251,23 +3266,38 @@ window.renderFusionLab=function(C){
     }
     return {n:rec.length,hit,rem,rec,mx:mx2,lose:cur2};
   };
-  const tA=trk([]),tT=trk(['T']),tD=trk(['T','D']),tZ=trkZ();
-  const trkRow=(lb,t)=>{const n=t.n,r=n?t.hit/n*100:0,net=47*t.hit-t.rem;
+  const trkZ6=()=>{
+    const rec=[];let hit=0,skip=0,cur2=0,mx2=0;
+    for(let i=2;i<NN;i++){
+      if(recs[i].p<TRK0)continue;
+      const zs=KXF.map(o=>o.fn(i)).filter(z=>z>=0);
+      const Kz=new Set(zs),left=12-Kz.size;
+      if(left!==6){skip++;continue;}
+      const ok=Kz.has(zodOf(recs[i].ns[6]))?0:1;
+      hit+=ok;rec.push([recs[i].p,recs[i].ns[6],6,ok]);
+      if(ok){cur2=0;}else{cur2++;if(cur2>mx2)mx2=cur2;}
+    }
+    return {n:rec.length,hit,rem:6*rec.length,rec,mx:mx2,lose:cur2,skip};
+  };
+  const tA=trk([]),tT=trk(['T']),tD=trk(['T','D']),tZ=trkZ(),t6=trkZ6();
+  const trkRow=(lb,t,mode)=>{const n=t.n,r=n?t.hit/n*100:0,net=47*t.hit-t.rem;
+    const bal=(n&&r)?('平衡 '+(600/r).toFixed(2)+' 倍'):'—';
     return '<tr><td style="padding:3px 2px;white-space:nowrap">'+lb+'</td>'
       +'<td style="text-align:right">'+n+'</td>'
       +'<td style="text-align:right;color:#E8EFEC">'+(n?(t.hit+'/'+n):'—')+'</td>'
       +'<td style="text-align:right;color:'+(r>=89?'#7CFC00':(r>=80?'#F59E0B':'#EF4444'))+'">'+(n?r.toFixed(1)+'%':'—')+'</td>'
       +'<td style="text-align:right;color:#8AA39A">'+(n?t.lose+'/'+t.mx:'—')+'</td>'
-      +'<td style="text-align:right;color:'+(net>=0?'#7CFC00':'#EF4444')+'">'+(n?((net>=0?'+':'')+net):'—')+'</td></tr>';};
+      +'<td style="text-align:right;color:#C9D6D0">'+(mode==='bal'?bal:(n?(((net>=0?'+':'')+net)):'—'))+'</td></tr>';};
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
   html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">📌 真实跟踪（自 358 期起，不回溯）</div>';
-  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：这四组号码从今天起每期开奖后自动结算，历史成绩一律不计入。</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：前四组号码每期结算；第 5 行只在 8 条杀肖并集剩正好 6 肖的期才买、才记账，其他档跳过。历史成绩一律不计入。</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11px">';
   html+='<tr style="color:#8AA39A;font-size:9.5px"><td>规则</td><td style="text-align:right">已结期</td><td style="text-align:right">命中</td><td style="text-align:right">命中率</td><td style="text-align:right">连挂/最长</td><td style="text-align:right">累计净利</td></tr>';
   html+=trkRow('前 20 剩 29 码',tA);
   html+=trkRow('前 20＋上期特',tT);
   html+=trkRow('全叠(+上期特+D序)',tD);
   html+=trkRow('全叠＋生肖统计第一',tZ);
+  html+=trkRow('剩6肖档·买6肖（跳过'+t6.skip+'期）',t6,'bal');
   html+='</table></div>';
   const det=tA.rec.map((x,ix)=>{const y=tT.rec[ix],z=tD.rec[ix],w=tZ.rec[ix];return [x[0],x[1],x[2],x[3],y?y[2]:0,y?y[3]:0,z?z[2]:0,z?z[3]:0,w?w[2]:0,w?w[3]:0];}).reverse().slice(0,24);
   if(det.length){
@@ -3284,21 +3314,6 @@ window.renderFusionLab=function(C){
   html+='</div>';
 
   /* ===== 杀肖并集 → 剩余生肖 ===== */
-  const _pid=i=>(i<NN?recs[i].p:(recs[NN-1].p+1));
-  const _dsx=n=>{n=Math.abs(n);while(n>9)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n;};
-  const _hw=n=>String(n).split('').reduce((a,b)=>a+ +b,0)%10;
-  const _wv=n=>[1,3,2][bose(n)];
-  const _sg=n=>(n<=16?1:(n<=33?2:3));
-  const KXF=[
-    {nm:'合位版：平⑤合+平②头+10',star:0,fn:i=>{const p=recs[i-1].ns;return (Math.floor(p[4]/10)+p[4]%10+Math.floor(p[1]/10)+10)%12;}},
-    {nm:'平四版：平③波+特尾+平②头+3',star:0,fn:i=>{const p=recs[i-1].ns;return (bose(p[2])+p[6]%10+Math.floor(p[1]/10)+3)%12;}},
-    {nm:'平六版：平②波×3+平⑤头+1',star:0,fn:i=>{const p=recs[i-1].ns;return (bose(p[1])*3+Math.floor(p[4]/10)+1)%12;}},
-    {nm:'交叉版：平①波+上上期平④头+7',star:0,fn:i=>{if(i<2)return -1;const d1=recs[i-1].ns,d2=recs[i-2].ns;return (bose(d1[0])+Math.floor(d2[3]/10)+7)%12;}},
-    {nm:'★期合数+平②④⑤合尾+平③尾+6',star:1,fn:i=>{const p=recs[i-1].ns,q=_dsx(_pid(i));return (q+_hw(p[1])+_hw(p[3])+_hw(p[4])+p[2]%10+6)%12;}},
-    {nm:'★平①尾+平③尾+特段+3',star:1,fn:i=>{const p=recs[i-1].ns;return (p[0]%10+p[2]%10+_sg(p[6])+3)%12;}},
-    {nm:'★期合尾+期合数+平⑤合尾+平①尾+平⑤号+3',star:1,fn:i=>{const p=recs[i-1].ns,id=_pid(i),q=_dsx(id),qt=String(id).split('').reduce((a,b)=>a+ +b,0)%10;return (qt+q+_hw(p[4])+p[0]%10+p[4]%12+3)%12;}},
-    {nm:'★平②④合尾+平⑤波+特十位+10',star:1,fn:i=>{const p=recs[i-1].ns;return (_hw(p[1])+_hw(p[3])+_wv(p[4])+Math.floor(p[6]/10)+10)%12;}}
-  ];
   const _seg={};let _dh=0,_dn=0,_dbase=0;
   for(let i=2;i<NN;i++){
     const zs=KXF.map(o=>o.fn(i)).filter(z=>z>=0);
