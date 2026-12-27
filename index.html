@@ -3283,7 +3283,7 @@ window.renderFusionLab=function(C){
   html+='<div style="font-size:10px;color:#6C837A;margin-top:6px">累计净利＝每期（命中 47 − 剩余码数）求和，单位=1 注。</div>';
   html+='</div>';
 
-  /* ===== 杀肖公式池（8 条 · 上期口径）===== */
+  /* ===== 杀肖并集 → 剩余生肖 ===== */
   const _pid=i=>(i<NN?recs[i].p:(recs[NN-1].p+1));
   const _dsx=n=>{n=Math.abs(n);while(n>9)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n;};
   const _hw=n=>String(n).split('').reduce((a,b)=>a+ +b,0)%10;
@@ -3299,26 +3299,52 @@ window.renderFusionLab=function(C){
     {nm:'★期合尾+期合数+平⑤合尾+平①尾+平⑤号+3',star:1,fn:i=>{const p=recs[i-1].ns,id=_pid(i),q=_dsx(id),qt=String(id).split('').reduce((a,b)=>a+ +b,0)%10;return (qt+q+_hw(p[4])+p[0]%10+p[4]%12+3)%12;}},
     {nm:'★平②④合尾+平⑤波+特十位+10',star:1,fn:i=>{const p=recs[i-1].ns;return (_hw(p[1])+_hw(p[3])+_wv(p[4])+Math.floor(p[6]/10)+10)%12;}}
   ];
-  const _kxStat=f=>{let h=0,n=0,h5=0,n5=0;for(let i=2;i<NN;i++){const z=f(i);if(z<0)continue;n++;const ok=(z!==zodOf(recs[i].ns[6]));if(ok)h++;if(i>=NN-50){n5++;if(ok)h5++;}}return {h,n,r:n?h/n*100:0,h5,n5,r5:n5?h5/n5*100:0};};
-  let _sameN=0,_sameH=0,_sameFirst=null;
+  const _seg={};let _dh=0,_dn=0,_dbase=0;
   for(let i=2;i<NN;i++){
-    const zs=KXF.map(o=>o.fn(i));if(zs.some(z=>z<0))continue;
-    if(new Set(zs).size===1){_sameN++;if(zs[0]!==zodOf(recs[i].ns[6]))_sameH++;if(_sameFirst===null)_sameFirst=recs[i].p;}
+    const zs=KXF.map(o=>o.fn(i)).filter(z=>z>=0);
+    const Kz=new Set(zs),left=12-Kz.size;
+    const ok=Kz.has(zodOf(recs[i].ns[6]))?0:1;
+    const sg2=_seg[left]||(_seg[left]=[0,0]);sg2[0]++;sg2[1]+=ok;
+    _dh+=ok;_dn++;_dbase+=left/12;
   }
-  const _curZ=KXF.map(o=>o.fn(NN));
+  const _czRaw=KXF.map(o=>o.fn(NN));
+  const _cz=_czRaw.filter(z=>z>=0);
+  const _cK=new Set(_cz),_cL=12-_cK.size;
+  const _czc={};_cz.forEach(z=>{_czc[z]=(_czc[z]||0)+1;});
+  const _czTxt=Object.keys(_czc).sort((a,b)=>_czc[b]-_czc[a]||a-b).map(z=>TZO[z]+' '+_czc[z]).join('　');
+  const _leftZ=[];for(let z=0;z<12;z++)if(!_cK.has(z))_leftZ.push(TZO[z]);
+  const _leftCodes=[];for(let c=1;c<=49;c++)if(!_cK.has(zodOf(c)))_leftCodes.push(String(c).padStart(2,'0'));
+  const _cs=_seg[_cL]||[0,0];
+  const _cRate=_cs[0]?_cs[1]/_cs[0]*100:0;
+  const _cBase=_cL/12*100;
+  const _brk=_cRate?_cL/(_cRate/100):0;
+  const _allRate=_dn?_dh/_dn*100:0,_allBase=_dn?_dbase/_dn*100:0;
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
-  html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">🐯 杀肖公式池（8 条 · 上期数据＋本期期号）</div>';
-  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">★＝从同类 16,473 条里筛出“每年都 ≥93%”的 4 条，已入库。只作参考，不参与并集扣码；从 362 期起逐期记真账。</div>';
+  html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">🐯 杀肖并集 → 剩余生肖（2026 · '+_dn+' 期实测）</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">只看“8 条公式一起排掉后还剩几只生肖”，不参与并集号码、不影响投票。剩肖命中率高于随机基线（剩肖数÷12）才有意义。</div>';
+  html+='<div style="margin-top:8px;font-size:11.5px;color:#C9D6D0;line-height:1.7">本期第 '+(NN+1)+' 期：8 条共 '+_cz.length+' 票，去重杀 <b>'+_cK.size+'</b> 肖 → 剩 <b style="color:#7CFC00">'+_cL+'</b> 肖</div>';
+  html+='<div style="margin-top:2px;font-size:10.5px;color:#8AA39A">杀肖票数：'+_czTxt+'</div>';
+  html+='<div style="margin-top:4px;font-size:11px;color:#E8EFEC">剩肖：<b>'+_leftZ.join('、')+'</b>　共 '+_leftCodes.length+' 码</div>';
+  html+='<div style="margin-top:2px;font-size:10.5px;color:#7CFC00;line-height:1.7;word-break:break-all">'+_leftCodes.join(' ')+'</div>';
+  html+='<div style="margin-top:8px;font-size:10.5px;color:#8AA39A;line-height:1.7">该档（剩 '+_cL+' 肖）2026 实测 <b style="color:'+(_cRate>_cBase?'#7CFC00':'#EF4444')+'">'+_cs[1]+'/'+_cs[0]+' = '+_cRate.toFixed(1)+'%</b>，基线 '+_cBase.toFixed(1)+'%，超额 '+(+(_cRate-_cBase)).toFixed(1)+' 点；买 '+_cL+' 肖保本要 <b style="color:#C9D6D0">'+_brk.toFixed(2)+' 倍</b>（含本金）。</div>';
+  html+='<div style="margin-top:2px;font-size:10.5px;color:#8AA39A">全档合计 '+_dh+'/'+_dn+' = '+_allRate.toFixed(1)+'%，基线 '+_allBase.toFixed(1)+'%，超额 '+(+(_allRate-_allBase)).toFixed(1)+' 点。</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:10.5px">';
-  html+='<tr style="color:#8AA39A;font-size:9.5px"><td>公式</td><td style="text-align:right">全史</td><td style="text-align:right">近50</td><td style="text-align:right">本期杀</td></tr>';
-  KXF.forEach((o,ix)=>{const s=_kxStat(o.fn),z=_curZ[ix];
-    html+='<tr><td style="padding:3px 2px;white-space:nowrap;'+(o.star?'color:#C9D6D0':'color:#6C837A')+'">'+o.nm+'</td>'
-      +'<td style="text-align:right;color:'+(s.r>=92.6?'#7CFC00':'#8AA39A')+'">'+s.r.toFixed(1)+'%</td>'
-      +'<td style="text-align:right;color:'+(s.r5>=92.6?'#7CFC00':'#8AA39A')+'">'+s.r5.toFixed(0)+'%</td>'
-      +'<td style="text-align:right;color:#E8EFEC">'+(z>=0?TZO[z]:'—')+'</td></tr>';});
+  html+='<tr style="color:#8AA39A;font-size:9.5px"><td>剩肖</td><td style="text-align:right">期数</td><td style="text-align:right">命中</td><td style="text-align:right">基线</td><td style="text-align:right">保本</td></tr>';
+  Object.keys(_seg).map(Number).sort((a,b)=>a-b).forEach(k=>{const q=_seg[k],r=q[0]?q[1]/q[0]*100:0,b=k/12*100;
+    html+='<tr><td style="padding:3px 2px;color:'+(k===_cL?'#7CFC00':'#6C837A')+'">'+k+' 肖'+(k===_cL?'（本期）':'')+'</td>'
+      +'<td style="text-align:right;color:#8AA39A">'+q[0]+'</td>'
+      +'<td style="text-align:right;color:'+(r>b?'#7CFC00':'#EF4444')+'">'+r.toFixed(1)+'%</td>'
+      +'<td style="text-align:right;color:#8AA39A">'+b.toFixed(1)+'%</td>'
+      +'<td style="text-align:right;color:#C9D6D0">'+(r?(k/(r/100)).toFixed(2):'—')+' 倍</td></tr>';});
   html+='</table></div>';
-  html+='<div style="margin-top:6px;font-size:10.5px;color:#6C837A;line-height:1.6">本期（第 '+(NN+1)+' 期）8 条杀肖：<b style="color:#C9D6D0">'+_curZ.map(z=>z>=0?TZO[z]:'—').join('、')+'</b>　'
-    +'8 条同杀一肖：历史 '+_sameN+' 期，杀对 '+_sameH+'（'+(_sameN?(_sameH/_sameN*100).toFixed(1):'0.0')+'%）'+( _sameFirst!==null?('，首次 '+_sameFirst+' 期'):'')+'。</div>';
+  html+='<details style="margin-top:8px"><summary style="font-size:10px;color:#6C837A;cursor:pointer">8 条公式明细（'+_dn+' 期）</summary>';
+  html+='<table style="width:100%;border-collapse:collapse;font-size:10px;margin-top:4px">';
+  KXF.forEach((o,ix)=>{let h=0,n=0;for(let i=2;i<NN;i++){const z=o.fn(i);if(z<0)continue;n++;if(z!==zodOf(recs[i].ns[6]))h++;}
+    html+='<tr><td style="padding:2px;white-space:nowrap;color:'+(o.star?'#C9D6D0':'#6C837A')+'">'+o.nm+'</td>'
+      +'<td style="text-align:right;color:#8AA39A;padding-left:8px">'+(n?h/n*100:0).toFixed(1)+'%</td>'
+      +'<td style="text-align:right;color:#E8EFEC;padding-left:8px">'+(_czRaw[ix]>=0?TZO[_czRaw[ix]]:'—')+'</td></tr>';});
+  html+='</table></details>';
+  html+='</div>';
   html+='</div>';
   box.innerHTML=html;
 };
