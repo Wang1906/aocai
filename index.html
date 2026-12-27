@@ -3269,20 +3269,7 @@ window.renderFusionLab=function(C){
     }
     return {n:rec.length,hit,rem,rec,mx:mx2,lose:cur2};
   };
-  const trkZ6=()=>{
-    const rec=[];let hit=0,skip=0,cur2=0,mx2=0;
-    for(let i=2;i<NN;i++){
-      if(recs[i].p<TRK0)continue;
-      const zs=KXF.map(o=>o.fn(i)).filter(z=>z>=0);
-      const Kz=new Set(zs),left=12-Kz.size;
-      if(left!==6){skip++;continue;}
-      const ok=Kz.has(zodOf(recs[i].ns[6]))?0:1;
-      hit+=ok;rec.push([recs[i].p,recs[i].ns[6],6,ok]);
-      if(ok){cur2=0;}else{cur2++;if(cur2>mx2)mx2=cur2;}
-    }
-    return {n:rec.length,hit,rem:6*rec.length,rec,mx:mx2,lose:cur2,skip};
-  };
-  const tA=trk([]),tT=trk(['T']),tD=trk(['T','D']),tZ=trkZ(),t6=trkZ6();
+  const tA=trk([]),tT=trk(['T']),tD=trk(['T','D']),tZ=trkZ();
   const trkRow=(lb,t,mode)=>{const n=t.n,r=n?t.hit/n*100:0,net=47*t.hit-t.rem;
     const bal=(n&&r)?('平衡 '+(600/r).toFixed(2)+' 倍'):'—';
     return '<tr><td style="padding:3px 2px;white-space:nowrap">'+lb+'</td>'
@@ -3293,14 +3280,13 @@ window.renderFusionLab=function(C){
       +'<td style="text-align:right;color:#C9D6D0">'+(mode==='bal'?bal:(n?(((net>=0?'+':'')+net)):'—'))+'</td></tr>';};
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
   html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">📌 真实跟踪（自 358 期起，不回溯）</div>';
-  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：前四组号码每期结算；第 5 行只在 8 条杀肖并集剩正好 6 肖的期才买、才记账，其他档跳过。历史成绩一律不计入。</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：这四组号码从今天起每期开奖后自动结算，历史成绩一律不计入。</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11px">';
   html+='<tr style="color:#8AA39A;font-size:9.5px"><td>规则</td><td style="text-align:right">已结期</td><td style="text-align:right">命中</td><td style="text-align:right">命中率</td><td style="text-align:right">连挂/最长</td><td style="text-align:right">累计净利</td></tr>';
   html+=trkRow('前 20 剩 29 码',tA);
   html+=trkRow('前 20＋上期特',tT);
   html+=trkRow('全叠(+上期特+D序)',tD);
   html+=trkRow('全叠＋生肖统计第一',tZ);
-  html+=trkRow('剩6肖档·买6肖（跳过'+t6.skip+'期）',t6,'bal');
   html+='</table></div>';
   const det=tA.rec.map((x,ix)=>{const y=tT.rec[ix],z=tD.rec[ix],w=tZ.rec[ix];return [x[0],x[1],x[2],x[3],y?y[2]:0,y?y[3]:0,z?z[2]:0,z?z[3]:0,w?w[2]:0,w?w[3]:0];}).reverse().slice(0,24);
   if(det.length){
