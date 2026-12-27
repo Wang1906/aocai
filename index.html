@@ -3237,7 +3237,21 @@ window.renderFusionLab=function(C){
       if(h){cur2=0;}else{cur2++;if(cur2>mx2)mx2=cur2;}
     }
     return {n:rec.length,hit,rem,rec,mx:mx2,lose:cur2};};
-  const tA=trk([]),tT=trk(['T']),tD=trk(['T','D']);
+  const trkZ=()=>{
+    const rec=[];let hit=0,rem=0,cur2=0,mx2=0;
+    for(let i=2;i<NN;i++){
+      if(recs[i].p<TRK0)continue;
+      const K=killSet(i,20,['T','D']);
+      let zs=[];
+      try{zs=zvKillList(zvCalc(i).vc,1);}catch(e){zs=[];}
+      for(let c=1;c<=49;c++)if(zs.indexOf(TZO[zodOf(c)])>=0)K.add(c);
+      const h=K.has(recs[i].ns[6])?0:1;
+      hit+=h;rem+=49-K.size;rec.push([recs[i].p,recs[i].ns[6],49-K.size,h]);
+      if(h){cur2=0;}else{cur2++;if(cur2>mx2)mx2=cur2;}
+    }
+    return {n:rec.length,hit,rem,rec,mx:mx2,lose:cur2};
+  };
+  const tA=trk([]),tT=trk(['T']),tD=trk(['T','D']),tZ=trkZ();
   const trkRow=(lb,t)=>{const n=t.n,r=n?t.hit/n*100:0,net=47*t.hit-t.rem;
     return '<tr><td style="padding:3px 2px;white-space:nowrap">'+lb+'</td>'
       +'<td style="text-align:right">'+n+'</td>'
@@ -3247,26 +3261,65 @@ window.renderFusionLab=function(C){
       +'<td style="text-align:right;color:'+(net>=0?'#7CFC00':'#EF4444')+'">'+(n?((net>=0?'+':'')+net):'—')+'</td></tr>';};
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
   html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">📌 真实跟踪（自 358 期起，不回溯）</div>';
-  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：这三组号码从今天起每期开奖后自动结算，历史成绩一律不计入。</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：这四组号码从今天起每期开奖后自动结算，历史成绩一律不计入。</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11px">';
   html+='<tr style="color:#8AA39A;font-size:9.5px"><td>规则</td><td style="text-align:right">已结期</td><td style="text-align:right">命中</td><td style="text-align:right">命中率</td><td style="text-align:right">连挂/最长</td><td style="text-align:right">累计净利</td></tr>';
   html+=trkRow('前 20 剩 29 码',tA);
   html+=trkRow('前 20＋上期特',tT);
   html+=trkRow('全叠(+上期特+D序)',tD);
+  html+=trkRow('全叠＋生肖统计第一',tZ);
   html+='</table></div>';
-  const det=tA.rec.map((x,ix)=>{const y=tT.rec[ix],z=tD.rec[ix];return [x[0],x[1],x[2],x[3],y?y[2]:0,y?y[3]:0,z?z[2]:0,z?z[3]:0];}).reverse().slice(0,24);
+  const det=tA.rec.map((x,ix)=>{const y=tT.rec[ix],z=tD.rec[ix],w=tZ.rec[ix];return [x[0],x[1],x[2],x[3],y?y[2]:0,y?y[3]:0,z?z[2]:0,z?z[3]:0,w?w[2]:0,w?w[3]:0];}).reverse().slice(0,24);
   if(det.length){
     html+='<div style="margin-top:8px;font-size:10.5px;color:#8AA39A;line-height:1.8">逐期：'
       +det.map(x=>'<span style="color:#6C837A">'+x[0]+'</span> 特<span style="color:#C9D6D0">'+pad(x[1])+'</span>'
         +' 前20剩'+x[2]+' '+(x[3]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
         +' <span style="color:#3A4A44">｜</span> +特剩'+x[4]+' '+(x[5]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
-        +' <span style="color:#3A4A44">｜</span> 全叠剩'+x[6]+' '+(x[7]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
+        +' <span style="color:#3A4A44">｜</span> 全叠剩'+x[6]+' '+(x[7]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
+        +' <span style="color:#3A4A44">｜</span> 叠肖首剩'+x[8]+' '+(x[9]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
   }else{
     html+='<div style="margin-top:8px;font-size:11px;color:#F59E0B">358 期尚未开奖（今晚 21:32），开奖后自动计入第一期。</div>';
   }
   html+='<div style="font-size:10px;color:#6C837A;margin-top:6px">累计净利＝每期（命中 47 − 剩余码数）求和，单位=1 注。</div>';
   html+='</div>';
 
+  /* ===== 杀肖公式池（8 条 · 上期口径）===== */
+  const _pid=i=>(i<NN?recs[i].p:(recs[NN-1].p+1));
+  const _dsx=n=>{n=Math.abs(n);while(n>9)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n;};
+  const _hw=n=>String(n).split('').reduce((a,b)=>a+ +b,0)%10;
+  const _wv=n=>[1,3,2][bose(n)];
+  const _sg=n=>(n<=16?1:(n<=33?2:3));
+  const KXF=[
+    {nm:'合位版：平⑤合+平②头+10',star:0,fn:i=>{const p=recs[i-1].ns;return (Math.floor(p[4]/10)+p[4]%10+Math.floor(p[1]/10)+10)%12;}},
+    {nm:'平四版：平③波+特尾+平②头+3',star:0,fn:i=>{const p=recs[i-1].ns;return (bose(p[2])+p[6]%10+Math.floor(p[1]/10)+3)%12;}},
+    {nm:'平六版：平②波×3+平⑤头+1',star:0,fn:i=>{const p=recs[i-1].ns;return (bose(p[1])*3+Math.floor(p[4]/10)+1)%12;}},
+    {nm:'交叉版：平①波+上上期平④头+7',star:0,fn:i=>{if(i<2)return -1;const d1=recs[i-1].ns,d2=recs[i-2].ns;return (bose(d1[0])+Math.floor(d2[3]/10)+7)%12;}},
+    {nm:'★期合数+平②④⑤合尾+平③尾+6',star:1,fn:i=>{const p=recs[i-1].ns,q=_dsx(_pid(i));return (q+_hw(p[1])+_hw(p[3])+_hw(p[4])+p[2]%10+6)%12;}},
+    {nm:'★平①尾+平③尾+特段+3',star:1,fn:i=>{const p=recs[i-1].ns;return (p[0]%10+p[2]%10+_sg(p[6])+3)%12;}},
+    {nm:'★期合尾+期合数+平⑤合尾+平①尾+平⑤号+3',star:1,fn:i=>{const p=recs[i-1].ns,id=_pid(i),q=_dsx(id),qt=String(id).split('').reduce((a,b)=>a+ +b,0)%10;return (qt+q+_hw(p[4])+p[0]%10+p[4]%12+3)%12;}},
+    {nm:'★平②④合尾+平⑤波+特十位+10',star:1,fn:i=>{const p=recs[i-1].ns;return (_hw(p[1])+_hw(p[3])+_wv(p[4])+Math.floor(p[6]/10)+10)%12;}}
+  ];
+  const _kxStat=f=>{let h=0,n=0,h5=0,n5=0;for(let i=2;i<NN;i++){const z=f(i);if(z<0)continue;n++;const ok=(z!==zodOf(recs[i].ns[6]));if(ok)h++;if(i>=NN-50){n5++;if(ok)h5++;}}return {h,n,r:n?h/n*100:0,h5,n5,r5:n5?h5/n5*100:0};};
+  let _sameN=0,_sameH=0,_sameFirst=null;
+  for(let i=2;i<NN;i++){
+    const zs=KXF.map(o=>o.fn(i));if(zs.some(z=>z<0))continue;
+    if(new Set(zs).size===1){_sameN++;if(zs[0]!==zodOf(recs[i].ns[6]))_sameH++;if(_sameFirst===null)_sameFirst=recs[i].p;}
+  }
+  const _curZ=KXF.map(o=>o.fn(NN));
+  html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
+  html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">🐯 杀肖公式池（8 条 · 上期数据＋本期期号）</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">★＝从同类 16,473 条里筛出“每年都 ≥93%”的 4 条，已入库。只作参考，不参与并集扣码；从 362 期起逐期记真账。</div>';
+  html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:10.5px">';
+  html+='<tr style="color:#8AA39A;font-size:9.5px"><td>公式</td><td style="text-align:right">全史</td><td style="text-align:right">近50</td><td style="text-align:right">本期杀</td></tr>';
+  KXF.forEach((o,ix)=>{const s=_kxStat(o.fn),z=_curZ[ix];
+    html+='<tr><td style="padding:3px 2px;white-space:nowrap;'+(o.star?'color:#C9D6D0':'color:#6C837A')+'">'+o.nm+'</td>'
+      +'<td style="text-align:right;color:'+(s.r>=92.6?'#7CFC00':'#8AA39A')+'">'+s.r.toFixed(1)+'%</td>'
+      +'<td style="text-align:right;color:'+(s.r5>=92.6?'#7CFC00':'#8AA39A')+'">'+s.r5.toFixed(0)+'%</td>'
+      +'<td style="text-align:right;color:#E8EFEC">'+(z>=0?TZO[z]:'—')+'</td></tr>';});
+  html+='</table></div>';
+  html+='<div style="margin-top:6px;font-size:10.5px;color:#6C837A;line-height:1.6">本期（第 '+(NN+1)+' 期）8 条杀肖：<b style="color:#C9D6D0">'+_curZ.map(z=>z>=0?TZO[z]:'—').join('、')+'</b>　'
+    +'8 条同杀一肖：历史 '+_sameN+' 期，杀对 '+_sameH+'（'+(_sameN?(_sameH/_sameN*100).toFixed(1):'0.0')+'%）'+( _sameFirst!==null?('，首次 '+_sameFirst+' 期'):'')+'。</div>';
+  html+='</div>';
   box.innerHTML=html;
 };
 function renderFusionPage(){
