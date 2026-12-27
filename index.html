@@ -3243,6 +3243,13 @@ window.renderFusionLab=function(C){
   html+='<div style="margin-top:10px;font-size:12px;color:#7CFC00">前 20 剩余 '+fin.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin.join(' ')+'</span></div>'+liveLine(pick.s);
   const fin2=[];for(let c=1;c<=49;c++)if(!curTD.has(c))fin2.push(pad(c));
   html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠（+上期特＋D序）剩余 '+fin2.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin2.join(' ')+'</span></div>'+liveLine(pickTD.s);
+  const _x3=new Set(curTD);
+  const _zT=zodOf(recs[NN-1].ns[6]);
+  for(let c=1;c<=49;c++)if(zodOf(c)===_zT)_x3.add(c);
+  const _zK3=KXF[2].fn(NN);
+  if(_zK3>=0)for(let c=1;c<=49;c++)if(zodOf(c)===_zK3)_x3.add(c);
+  const fin3=[];for(let c=1;c<=49;c++)if(!_x3.has(c))fin3.push(pad(c));
+  html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠（+上期特＋D序＋上期特肖＋杀肖·平②波×3+平⑤头+1）剩余 '+fin3.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin3.join(' ')+'</span></div>';
   html+='</div>';
 
   /* ===== 真实跟踪：自 358 期起逐期记账，不回溯 ===== */
