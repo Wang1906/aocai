@@ -3295,17 +3295,6 @@ window.renderFusionLab=function(C){
   html+=trkRow('全叠(+上期特+D序)',tD);
   html+=trkRow('全叠＋生肖统计第一',tZ);
   html+='</table></div>';
-  const det=tA.rec.map((x,ix)=>{const y=tT.rec[ix],z=tD.rec[ix],w=tZ.rec[ix];return [x[0],x[1],x[2],x[3],y?y[2]:0,y?y[3]:0,z?z[2]:0,z?z[3]:0,w?w[2]:0,w?w[3]:0];}).reverse().slice(0,24);
-  if(det.length){
-    html+='<div style="margin-top:8px;font-size:10.5px;color:#8AA39A;line-height:1.8">逐期：'
-      +det.map(x=>'<span style="color:#6C837A">'+x[0]+'</span> 特<span style="color:#C9D6D0">'+pad(x[1])+'</span>'
-        +' 前20剩'+x[2]+' '+(x[3]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
-        +' <span style="color:#3A4A44">｜</span> +特剩'+x[4]+' '+(x[5]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
-        +' <span style="color:#3A4A44">｜</span> 全叠剩'+x[6]+' '+(x[7]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')
-        +' <span style="color:#3A4A44">｜</span> 叠肖首剩'+x[8]+' '+(x[9]?'<b style="color:#7CFC00">✔</b>':'<b style="color:#EF4444">✘</b>')).join('　')+'</div>';
-  }else{
-    html+='<div style="margin-top:8px;font-size:11px;color:#F59E0B">358 期尚未开奖（今晚 21:32），开奖后自动计入第一期。</div>';
-  }
   html+='<div style="font-size:10px;color:#6C837A;margin-top:6px">累计净利＝每期（命中 47 − 剩余码数）求和，单位=1 注。</div>';
   html+='</div>';
 
