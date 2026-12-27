@@ -4300,20 +4300,31 @@ function renderZodVote(){
    +'<div class="muted" style="margin-top:4px;font-size:11px">命中=特码不在被杀的肖里；净利口径＝47×胜率 − 剩码</div></div>';
   document.getElementById('zvStat').innerHTML=h;
 
-  const s1=zvSummary(1), s2=zvSummary(2);
-  const cls=o=>o.net>0?'#7CFC00':'#EF4444';
-  const rowHtml=(lb,o)=>'<div style="padding:5px 0;border-top:1px solid #1F2B27;font-size:11.5px;line-height:1.75">'
-    +'<b>'+lb+'</b>　剩 <b>'+(o.n?o.rem.toFixed(1):'--')+'</b> 码'
-    +'　胜率 <b style="color:'+(o.n?cls(o):'#8AA39A')+'">'+(o.n?o.rate.toFixed(1)+'%':'--')+'</b>'
-    +'<span style="font-size:10px;color:#6C837A">（'+(o.n?o.hit+'/'+o.n:'0 期')+'）</span>'
-    +'　连挂 <b>'+o.mx+'</b>'
-    +'　净利 <b style="color:'+(o.n?cls(o):'#8AA39A')+'">'+(o.n?o.net.toFixed(2):'--')+'</b></div>';
-  let t=rowHtml('杀第一档',s1)+rowHtml('杀前两档',s2);
-  if(!s1.n){
-    t+='<div class="muted" style="font-size:12px;margin-top:8px">第 360 期还没开奖，暂无记录；开奖后自动计入，历史不回溯。</div>';
+  const _zk=(vc,K)=>{const a=ZV_ORDER.map((z,ix)=>[z,vc[z]||0,ix]).sort((x,y)=>y[1]-x[1]||x[2]-y[2]);return a.slice(0,K).map(x=>x[0]);};
+  const _statK=(K)=>{let h=0,n=0;for(let i=51;i<N;i++){const ks=_zk(zvCalc(i).vc,K);n++;if(ks.indexOf(T[zod(tema(i))])<0)h++;}
+    const r=n?h/n*100:0;return {n:n,hit:h,rate:r,base:(12-K)/12*100,edge:r-(12-K)/12*100,be:r?(12-K)/(r/100):0};};
+  let t='<div style="font-size:10.5px;color:#6C837A;margin-bottom:4px">杀票数前 K 肖 → 剩 12−K 肖；样本＝2026 第 51 期起（无回看）；保本倍数＝剩肖数÷胜率，和盘口生肖倍数直接比。</div>';
+  for(let K=1;K<=6;K++){
+    const a=_statK(K),left=12-K;
+    t+='<div style="padding:5px 0;border-top:1px solid #1F2B27;font-size:11.5px;line-height:1.75">'
+      +'<b>杀前 '+K+' 肖 → 剩 '+left+' 肖</b>'
+      +'　胜率 <b style="color:'+(a.rate>a.base?'#7CFC00':'#EF4444')+'">'+a.rate.toFixed(1)+'%</b>'
+      +'<span style="font-size:10px;color:#6C837A">（'+a.hit+'/'+a.n+'｜基线 '+a.base.toFixed(1)+'%｜超额 '+(a.edge>=0?'+':'')+a.edge.toFixed(1)+'）</span>'
+      +'　保本 <b style="color:#C9D6D0">'+a.be.toFixed(2)+' 倍</b></div>';
+  }
+  const rows6=[];
+  for(let i=1;i<N;i++){
+    if(recs[i].p<ZV_FROM)continue;
+    const ks=_zk(zvCalc(i).vc,6),tt=tema(i);
+    rows6.push({q:recs[i].p%1000,ks:ks,t:tt,codes:zvCodes(ks).length,ok:ks.indexOf(T[zod(tt)])<0});
+  }
+  if(!rows6.length){
+    t+='<div class="muted" style="font-size:12px;margin-top:8px">第 360 期还没开奖，暂无真实记录；开奖后自动计入，历史不回溯。</div>';
   }else{
-    t+='<div style="font-size:11.5px;line-height:1.9;color:#C9D6D0;margin-top:8px">';
-    s1.rows.slice(-12).reverse().forEach(r=>{
+    const hh=rows6.filter(r=>r.ok).length;
+    t+='<div style="font-size:11.5px;color:#7CFC00;margin-top:8px">真实跟踪（杀前 6 → 剩 6 肖，自 360 期）：'+hh+'/'+rows6.length+' = '+(hh/rows6.length*100).toFixed(1)+'%</div>';
+    t+='<div style="font-size:11.5px;line-height:1.9;color:#C9D6D0;margin-top:4px">';
+    rows6.slice(-12).reverse().forEach(r=>{
       t+='<div>'+r.q+' 期 杀 '+r.ks.join('')+'（'+r.codes+'码）｜开 '+String(r.t).padStart(2,'0')+' '+T[zod(r.t)]+' <b style="color:'+(r.ok?'#7CFC00':'#EF4444')+'">'+(r.ok?'中':'错')+'</b></div>';
     });
     t+='</div>';
