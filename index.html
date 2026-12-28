@@ -3276,23 +3276,23 @@ html+='</div>';
   };
   const tA=trk([]),tT=trk(['T']),tD=trk(['T','D']),tZ=trkZ();
   const trkRow=(lb,t,mode)=>{const n=t.n,r=n?t.hit/n*100:0,net=47*t.hit-t.rem;
-    const bal=(n&&r)?('平衡 '+(600/r).toFixed(2)+' 倍'):'—';
-    return '<tr><td style="padding:3px 2px;white-space:nowrap">'+lb+'</td>'
-      +'<td style="text-align:right">'+n+'</td>'
-      +'<td style="text-align:right;color:#E8EFEC">'+(n?(t.hit+'/'+n):'—')+'</td>'
-      +'<td style="text-align:right;color:'+(r>=89?'#7CFC00':(r>=80?'#F59E0B':'#EF4444'))+'">'+(n?r.toFixed(1)+'%':'—')+'</td>'
-      +'<td style="text-align:right;color:#8AA39A">'+(n?t.lose+'/'+t.mx:'—')+'</td>'
-      +'<td style="text-align:right;color:#C9D6D0">'+(mode==='bal'?bal:(n?(((net>=0?'+':'')+net)):'—'))+'</td></tr>';};
+    const rc=r>=89?'#7CFC00':(r>=80?'#F59E0B':'#EF4444');
+    return '<div style="margin-top:6px;padding:7px 9px;background:#0F1614;border:1px solid #1B2622;border-radius:7px">'
+      +'<div style="font-size:11px;color:#C9D6D0;line-height:1.4">'+lb+'</div>'
+      +'<div style="font-size:10.5px;color:#8AA39A;margin-top:3px;line-height:1.6">'
+      +n+' 期 ｜ 命中 <b style="color:#E8EFEC">'+(n?t.hit+'/'+n:'—')+'</b> ｜ <b style="color:'+rc+'">'+(n?r.toFixed(1)+'%':'—')+'</b>'
+      +' ｜ 连挂 <span style="color:#C9D6D0">'+(n?t.lose+'/'+t.mx:'—')+'</span>'
+      +' ｜ 净利 <b style="color:'+(net>=0?'#7CFC00':'#EF4444')+'">'+(n?((net>=0?'+':'')+net):'—')+'</b>'
+      +'</div></div>';};
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
   html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">📌 真实跟踪（自 358 期起，不回溯）</div>';
   html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">起点 358 期（2026-12-24 21:32）。只记账、不拟合：这四组号码从今天起每期开奖后自动结算，历史成绩一律不计入。</div>';
-  html+='<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:11px">';
-  html+='<tr style="color:#8AA39A;font-size:9.5px"><td>规则</td><td style="text-align:right">已结期</td><td style="text-align:right">命中</td><td style="text-align:right">命中率</td><td style="text-align:right">连挂/最长</td><td style="text-align:right">累计净利</td></tr>';
+  html+='<div style="margin-top:4px">';
   html+=trkRow('前 20 剩 29 码',tA);
   html+=trkRow('前 20＋上期特',tT);
   html+=trkRow('全叠(+上期特+D序)',tD);
   html+=trkRow('全叠（+上期特码+D序列）＋生肖统计第一',tZ);
-  html+='</table></div>';
+  html+='</div>';
   html+='<div style="font-size:10px;color:#6C837A;margin-top:6px">累计净利＝每期（命中 47 − 剩余码数）求和，单位=1 注。</div>';
   html+='</div>';
 
