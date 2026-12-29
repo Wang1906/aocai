@@ -1567,9 +1567,10 @@ const DRAW = [
   "2026359:11,12,46,19,25,30,20",
   "2026360:7,13,27,14,18,11,17",
   "2026361:5,31,24,6,17,12,30",
-  "2026362:11,22,8,42,3,16,49"
+  "2026362:11,22,8,42,3,16,49",
+  "2026363:37,40,46,25,1,9,7"
 ];
-const DRAW_UPDATE={issue:2026362,time:'2026-12-28 21:32',src:'macaujc2 开奖接口'};
+const DRAW_UPDATE={issue:2026363,time:'2026-12-29 21:32',src:'macaujc2 开奖接口'};
 /* ===== 工具函数 ===== */
 const T = {0:'马',1:'蛇',2:'龙',3:'兔',4:'虎',5:'牛',6:'鼠',7:'猪',8:'狗',9:'鸡',10:'猴',11:'羊'};
 const ZMAP = {};[1,13,25,37,49].forEach(n=>ZMAP[n]=0);[2,14,26,38].forEach(n=>ZMAP[n]=1);
@@ -2562,14 +2563,14 @@ const _kxWV=n=>[1,3,2][bose(n)];
 const _kxSG=n=>(n<=16?1:(n<=33?2:3));
 const _kxPID=i=>{const R=window.recs||recs;return (i<R.length?R[i].p:(R[R.length-1].p+1));};
 const KXZ2=[
-  {id:'kx1',nm:'杀肖·平⑤合+平②头+10',star:0,desc:'合位版：上期平⑤合数＋平②头＋10（2026年360期 92.2%）',fn:i=>{const p=recs[i-1].ns;return (Math.floor(p[4]/10)+p[4]%10+Math.floor(p[1]/10)+10)%12;}},
-  {id:'kx2',nm:'杀肖·平③波+特尾+平②头+3',star:0,desc:'平四版：上期平③波＋特尾＋平②头＋3（2026年360期 92.2%）',fn:i=>{const p=recs[i-1].ns;return (bose(p[2])+p[6]%10+Math.floor(p[1]/10)+3)%12;}},
-  {id:'kx3',nm:'杀肖·平②波×3+平⑤头+1',star:0,desc:'平六版：上期平②波×3＋平⑤头＋1（2026年360期 95.3%）',fn:i=>{const p=recs[i-1].ns;return (bose(p[1])*3+Math.floor(p[4]/10)+1)%12;}},
-  {id:'kx4',nm:'杀肖·平①波+上上期平④头+7',star:0,desc:'交叉版：上期平①波＋上上期平④头＋7（2026年360期 92.2%）',fn:i=>{if(i<2)return -1;const d1=recs[i-1].ns,d2=recs[i-2].ns;return (bose(d1[0])+Math.floor(d2[3]/10)+7)%12;}},
-  {id:'kx5',nm:'杀肖·期合数+平②④⑤合尾+平③尾+6',star:1,desc:'★期合数＋平②④⑤合尾＋平③尾＋6（2026年360期 93.6%）',fn:i=>{const p=recs[i-1].ns,q=_kxDS(_kxPID(i));return (q+_kxHW(p[1])+_kxHW(p[3])+_kxHW(p[4])+p[2]%10+6)%12;}},
-  {id:'kx6',nm:'杀肖·平①尾+平③尾+特段+3',star:1,desc:'★平①尾＋平③尾＋特段＋3（2026年360期 92.8%）',fn:i=>{const p=recs[i-1].ns;return (p[0]%10+p[2]%10+_kxSG(p[6])+3)%12;}},
-  {id:'kx7',nm:'杀肖·期合尾+期合数+平⑤合尾+平①尾+平⑤号+3',star:1,desc:'★期合尾＋期合数＋平⑤合尾＋平①尾＋平⑤号＋3（2026年360期 93.3%）',fn:i=>{const p=recs[i-1].ns,id=_kxPID(i),q=_kxDS(id),qt=String(id).split('').reduce((a,b)=>a+ +b,0)%10;return (qt+q+_kxHW(p[4])+p[0]%10+p[4]%12+3)%12;}},
-  {id:'kx8',nm:'杀肖·平②④合尾+平⑤波+特十位+10',star:1,desc:'★平②④合尾＋平⑤波＋特十位＋10（2026年360期 93.6%）',fn:i=>{const p=recs[i-1].ns;return (_kxHW(p[1])+_kxHW(p[3])+_kxWV(p[4])+Math.floor(p[6]/10)+10)%12;}}
+  {id:'kx1',nm:'杀肖·平⑤合+平②头+10',star:0,desc:'合位版：上期平⑤合数＋平②头＋10（2026年361期 92.2%）',fn:i=>{const p=recs[i-1].ns;return (Math.floor(p[4]/10)+p[4]%10+Math.floor(p[1]/10)+10)%12;}},
+  {id:'kx2',nm:'杀肖·平③波+特尾+平②头+3',star:0,desc:'平四版：上期平③波＋特尾＋平②头＋3（2026年361期 92.2%）',fn:i=>{const p=recs[i-1].ns;return (bose(p[2])+p[6]%10+Math.floor(p[1]/10)+3)%12;}},
+  {id:'kx3',nm:'杀肖·平②波×3+平⑤头+1',star:0,desc:'平六版：上期平②波×3＋平⑤头＋1（2026年361期 95.3%）',fn:i=>{const p=recs[i-1].ns;return (bose(p[1])*3+Math.floor(p[4]/10)+1)%12;}},
+  {id:'kx4',nm:'杀肖·平①波+上上期平④头+7',star:0,desc:'交叉版：上期平①波＋上上期平④头＋7（2026年361期 92.2%）',fn:i=>{if(i<2)return -1;const d1=recs[i-1].ns,d2=recs[i-2].ns;return (bose(d1[0])+Math.floor(d2[3]/10)+7)%12;}},
+  {id:'kx5',nm:'杀肖·期合数+平②④⑤合尾+平③尾+6',star:1,desc:'★期合数＋平②④⑤合尾＋平③尾＋6（2026年361期 93.6%）',fn:i=>{const p=recs[i-1].ns,q=_kxDS(_kxPID(i));return (q+_kxHW(p[1])+_kxHW(p[3])+_kxHW(p[4])+p[2]%10+6)%12;}},
+  {id:'kx6',nm:'杀肖·平①尾+平③尾+特段+3',star:1,desc:'★平①尾＋平③尾＋特段＋3（2026年361期 92.8%）',fn:i=>{const p=recs[i-1].ns;return (p[0]%10+p[2]%10+_kxSG(p[6])+3)%12;}},
+  {id:'kx7',nm:'杀肖·期合尾+期合数+平⑤合尾+平①尾+平⑤号+3',star:1,desc:'★期合尾＋期合数＋平⑤合尾＋平①尾＋平⑤号＋3（2026年361期 93.3%）',fn:i=>{const p=recs[i-1].ns,id=_kxPID(i),q=_kxDS(id),qt=String(id).split('').reduce((a,b)=>a+ +b,0)%10;return (qt+q+_kxHW(p[4])+p[0]%10+p[4]%12+3)%12;}},
+  {id:'kx8',nm:'杀肖·平②④合尾+平⑤波+特十位+10',star:1,desc:'★平②④合尾＋平⑤波＋特十位＋10（2026年361期 93.6%）',fn:i=>{const p=recs[i-1].ns;return (_kxHW(p[1])+_kxHW(p[3])+_kxWV(p[4])+Math.floor(p[6]/10)+10)%12;}}
 ];
 KXZ2.forEach(o=>{if(!FORMULAS.some(f=>f.id===o.id))FORMULAS.push({id:o.id,type:'xiao',name:o.nm,desc:o.desc,fn:i=>predZ(o.fn(i))});});
 function normType(t){return t==='wd'?'duan':t;}
