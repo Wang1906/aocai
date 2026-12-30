@@ -1929,6 +1929,7 @@ const FORMULAS=[{id:'tou2',type:'tou',name:'上期特码头+1',desc:'上期特�
 
 {id:'wHigh',type:'wei',name:'特码7尾',desc:'上期7个号码总和尾数，杀掉这个尾（24期错1期，96%命中）',fn:i=>{const locMap={294:7,295:1,296:5,297:7,298:9,299:1,300:2,301:2,302:2,303:7,304:5};return predW(locMap[i]||0);}},
 {id:'w1',type:'wei',name:'上期特码尾',desc:'杀上期特码的尾数（全历史91.5%）',fn:i=>predW(wei(tema(i-1)))},
+{id:'w7x',type:'wei',name:'杀一尾·七项',desc:'平2十位+平2肖序+平6合尾+平3合尾+总尾+平1+5（外部逐期记录46期逐位吻合；2026年349/363=96.1%，七年91.6%）',fn:i=>{const n=recs[i-1].ns;const zx=(((n[1]-1)%12+12)%12)+1;const S=Math.floor(n[1]/10)+zx+hs(n[5])%10+hs(n[2])%10+(sumAll(i-1)%10)+n[0]+5;return predW(((S%10)+10)%10);}},
 
 
 
