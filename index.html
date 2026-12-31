@@ -4256,8 +4256,8 @@ function renderZodVote(){
   const rows6=[];
   for(let i=1;i<N;i++){
     if(recs[i].p<ZV_FROM)continue;
-    const ks=_zk(zvCalc(i).vc,6),tt=tema(i);
-    rows6.push({q:recs[i].p%1000,ks:ks,t:tt,codes:zvCodes(ks).length,ok:ks.indexOf(T[zod(tt)])<0});
+    const ks=_zk(zvCalc(i).vc,6),tt=tema(i),rk=ks.indexOf(T[zod(tt)]);
+    rows6.push({q:recs[i].p%1000,ks:ks,t:tt,codes:zvCodes(ks).length,ok:rk<0,rank:rk});
   }
   if(!rows6.length){
     t+='<div class="muted" style="font-size:12px;margin-top:8px">第 360 期还没开奖，暂无真实记录；开奖后自动计入，历史不回溯。</div>';
@@ -4266,7 +4266,7 @@ function renderZodVote(){
     t+='<div style="font-size:11.5px;color:#7CFC00;margin-top:8px">真实跟踪（杀前 6 → 剩 6 肖，自 360 期）：'+hh+'/'+rows6.length+' = '+(hh/rows6.length*100).toFixed(1)+'%</div>';
     t+='<div style="font-size:11.5px;line-height:1.9;color:#C9D6D0;margin-top:4px">';
     rows6.slice(-12).reverse().forEach(r=>{
-      t+='<div>'+r.q+' 期 杀 '+r.ks.join('')+'（'+r.codes+'码）｜开 '+String(r.t).padStart(2,'0')+' '+T[zod(r.t)]+' <b style="color:'+(r.ok?'#7CFC00':'#EF4444')+'">'+(r.ok?'中':'错')+'</b></div>';
+      t+='<div>'+r.q+' 期 杀 '+r.ks.join('')+'（'+r.codes+'码）｜开 '+String(r.t).padStart(2,'0')+' '+T[zod(r.t)]+' <b style="color:'+(r.ok?'#7CFC00':'#EF4444')+'">'+(r.ok?'中':'错（第'+(r.rank+1)+'层）')+'</b></div>';
     });
     t+='</div>';
   }
