@@ -3258,9 +3258,12 @@ html+='</div>';
   /* ===== 四半波叠加：把当期四半波与两个全叠池取交集 ===== */
   window.HBA=fin2.slice();window.HBB=fin4.slice();
   html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
-  html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">🔀 四半波叠加（第 '+(NN+1)+' 期）</div>';
-  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">点选当期 4 个半波（可多选）。A／B 两行分别给出「全叠（+上期特＋D序）」和「全叠（+上期特码+D序列）＋生肖统计第一」叠加半波后的剩余码。</div>';
-  html+='<div id="hbBtns" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>';
+  html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">🔀 半波 / 头数叠加（第 '+(NN+1)+' 期）</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">点选当期条件（两组可同时用，取交集）。A／B 两行分别给出「全叠（+上期特＋D序）」和「全叠（+上期特码+D序列）＋生肖统计第一」叠加后的剩余码，每行可一键复制。</div>';
+  html+='<div style="font-size:10px;color:#6C837A;margin-top:8px">四半波（一般选 4 组）</div>';
+  html+='<div id="hbBtns" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px"></div>';
+  html+='<div style="font-size:10px;color:#6C837A;margin-top:9px">头数单双（可多选）</div>';
+  html+='<div id="hbBtns2" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px"></div>';
   html+='<div id="hbOut" style="margin-top:8px"></div>';
   html+='</div>';
 
@@ -3312,42 +3315,94 @@ html+='</div>';
 
   html+='</div>';
   box.innerHTML=html;
-  var _hb=document.getElementById('hbBtns');
-  if(_hb){
-    _hb.innerHTML=window.HBORD.map(function(k){return '<button data-k="'+k+'" style="flex:0 0 auto;padding:7px 12px;font-size:12px;border-radius:8px;border:1px solid #1B2622;background:#0F1614;color:#8AA39A;cursor:pointer;line-height:1">'+k+' '+window.HBMAP[k].length+'</button>';}).join('');
-    [].forEach.call(_hb.children,function(b){b.addEventListener('click',function(){window.hbToggle(b.getAttribute('data-k'));});});
-  }
+  var _mk=function(cid,g){var b0=document.getElementById(cid);if(!b0)return;
+    var cl=function(n){if(n.charAt(0)==='红')return['#FF5A5F','#FF9BA0','#3A1E22'];if(n.charAt(0)==='绿')return['#3DDC84','#7CFC00','#16301F'];if(n.charAt(0)==='蓝')return['#4D9CFF','#8CC4FF','#16233A'];return['#7CFC00','#8AA39A','#1F3A2C'];};
+    b0.innerHTML=g.ord.map(function(n){var c=cl(n);
+      return '<button data-g="'+g.k+'" data-n="'+n+'" data-bc="'+c[0]+'" data-tx="'+c[1]+'" data-bg="'+c[2]+'" style="flex:0 0 auto;padding:6px 10px;font-size:11.5px;border-radius:8px;border:1px solid #2A3430;background:#0F1614;color:'+(g.k==='hb'?c[1]:'#8AA39A')+';cursor:pointer;line-height:1">'+n+' '+(g.map[n]||[]).length+'</button>';}).join('');
+    [].forEach.call(b0.children,function(b){b.addEventListener('click',function(){window.hbToggle(b.getAttribute('data-g'),b.getAttribute('data-n'));});});};
+  window.HBGP.forEach(function(g,ix){_mk(ix===0?'hbBtns':'hbBtns2',g);});
   window.hbRender();
 };
-/* ===== 四半波叠加：全局工具（并集页调用） ===== */
-window.HBMAP=(function(){
+/* ===== 半波 / 头数叠加：全局工具（并集页调用） ===== */
+window.HBGP=[
+ {k:'hb',lb:'半波',tn:'波色单双',sel:[],ord:['红双','红单','绿双','绿单','蓝双','蓝单']},
+ {k:'td',lb:'头数单双',tn:'头数单双',sel:[],ord:['0头单','0头双','1头单','1头双','2头单','2头双','3头单','3头双','4头单','4头双']}
+];
+window.HBMAP={};
+window.HBGP.forEach(function(g){
   var M={};
-  try{BOXES.find(function(b){return b.t==='波色单双';}).opts.forEach(function(o){if(!o.all)M[o.n]=o.num.slice();});}catch(e){}
-  if(!M['红双'])M={'红双':[2,8,12,18,24,30,34,40,46],'绿单':[5,11,17,21,27,33,39,43,49],'蓝双':[4,10,14,20,26,36,42,48],'红单':[1,7,13,19,23,29,35,45],'绿双':[6,16,22,28,32,38,44],'蓝单':[3,9,15,25,31,37,41,47]};
-  return M;
-})();
-window.HBORD=['红双','绿双','红单','绿单','蓝双','蓝单'];
-window.HBSEL=[];
-window.HBA=[];window.HBB=[];
-window.hbSet=function(){var s={};(window.HBSEL||[]).forEach(function(k){(window.HBMAP[k]||[]).forEach(function(c){s[c]=1;});});return s;};
-window.hbToggle=function(k){var a=window.HBSEL||(window.HBSEL=[]),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);window.hbRender();};
+  try{BOXES.find(function(b){return b.t===g.tn;}).opts.forEach(function(o){if(!o.all)M[o.n]=o.num.slice();});}catch(e){}
+  if(!Object.keys(M).length){
+    if(g.k==='hb')M={'红双':[2,8,12,18,24,30,34,40,46],'绿单':[5,11,17,21,27,33,39,43,49],'蓝双':[4,10,14,20,26,36,42,48],'红单':[1,7,13,19,23,29,35,45],'绿双':[6,16,22,28,32,38,44],'蓝单':[3,9,15,25,31,37,41,47]};
+    else M={'0头单':[1,3,5,7,9],'0头双':[2,4,6,8],'1头单':[11,13,15,17,19],'1头双':[10,12,14,16,18],'2头单':[21,23,25,27,29],'2头双':[20,22,24,26,28],'3头单':[31,33,35,37,39],'3头双':[30,32,34,36,38],'4头单':[41,43,45,47,49],'4头双':[40,42,44,46,48]};
+  }
+  g.map=M;window.HBMAP[g.k]=M;
+});
+window.HBA=[];window.HBB=[];window.HBRES={A:[],B:[]};
+window.hbHas=function(){
+  var sets=[];
+  window.HBGP.forEach(function(g){
+    if(!g.sel.length)return;
+    var s={};g.sel.forEach(function(n){(g.map[n]||[]).forEach(function(c){s[c]=1;});});
+    sets.push(s);
+  });
+  if(!sets.length)return null;
+  var out={};for(var c=1;c<=49;c++){var ok=true;for(var j=0;j<sets.length;j++)if(!sets[j][c]){ok=false;break;}if(ok)out[c]=1;}
+  return out;
+};
+window.hbToggle=function(gk,n){
+  var g=null;window.HBGP.forEach(function(x){if(x.k===gk)g=x;});
+  if(!g)return;
+  var i=g.sel.indexOf(n);if(i>=0)g.sel.splice(i,1);else g.sel.push(n);
+  window.hbRender();
+};
+window.hbToast=function(msg){
+  var d=document.getElementById('hbToast');
+  if(!d){d=document.createElement('div');d.id='hbToast';
+    d.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1F3A2C;color:#7CFC00;padding:8px 15px;border-radius:8px;font-size:12px;z-index:99999;border:1px solid #7CFC0055;opacity:0;transition:opacity .18s;pointer-events:none;max-width:80%';
+    document.body.appendChild(d);}
+  d.textContent=msg;d.style.opacity='1';
+  clearTimeout(window._hbT);window._hbT=setTimeout(function(){d.style.opacity='0';},1400);
+};
+window.hbCopy=function(w){
+  var arr=(window.HBRES&&window.HBRES[w])||[];
+  if(!arr.length){window.hbToast('这两行没有号码可复制');return;}
+  var txt=arr.join(' '),n=arr.length;
+  var fb=function(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';document.body.appendChild(ta);ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(ta);return ok;};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){window.hbToast('已复制 '+n+' 码');},function(){window.hbToast(fb()?('已复制 '+n+' 码'):'复制失败，长按号码手动选');});
+  }else{window.hbToast(fb()?('已复制 '+n+' 码'):'复制失败，长按号码手动选');}
+};
 window.hbRender=function(){
   var out=document.getElementById('hbOut');if(!out)return;
-  var sel=window.HBSEL||[],has=window.hbSet(),keys=Object.keys(has);
-  var btns=document.getElementById('hbBtns');
-  if(btns)[].forEach.call(btns.children,function(b){var on=sel.indexOf(b.getAttribute('data-k'))>=0;
-    b.style.background=on?'#1F3A2C':'#0F1614';b.style.borderColor=on?'#7CFC00':'#1B2622';b.style.color=on?'#7CFC00':'#8AA39A';});
-  if(!sel.length){out.innerHTML='<div style="font-size:11px;color:#6C837A;line-height:1.6">未选半波：上面两行就是全叠原池（A '+(window.HBA||[]).length+' 码 ／ B '+(window.HBB||[]).length+' 码）。</div>';return;}
-  var tot=keys.length;
-  var row=function(lb,arr,base){var n=arr.length;
-    return '<div style="margin-top:8px"><div style="font-size:11.5px;color:#7CFC00">'+lb+'　<b>剩 '+n+' 码</b>'
-      +'<span style="color:#6C837A;font-weight:normal;font-size:10.5px">（'+base+' → '+n+'，砍 '+(base-n)+'）｜<span style="white-space:nowrap">保本 '+(n/47*100).toFixed(1)+'%</span></span></div>'
-      +'<div style="margin-top:2px;font-size:12px;color:#C9D6D0;line-height:1.75;word-break:break-all">'+(n?arr.join(' '):'—')+'</div></div>';};
+  var all=document.querySelectorAll('button[data-g]');
+  [].forEach.call(all,function(b){var gk=b.getAttribute('data-g'),n=b.getAttribute('data-n'),on=false;
+    window.HBGP.forEach(function(g){if(g.k===gk&&g.sel.indexOf(n)>=0)on=true;});
+    var bc=b.getAttribute('data-bc')||'#7CFC00',tx=b.getAttribute('data-tx')||'#8AA39A',bg=b.getAttribute('data-bg')||'#1F3A2C';
+    b.style.background=on?bg:'#0F1614';b.style.borderColor=on?bc:'#2A3430';b.style.color=on?tx:(gk==='hb'?bc:'#8AA39A');});
+  var has=window.hbHas();
+  if(!has){
+    window.HBRES={A:[],B:[]};
+    out.innerHTML='<div style="font-size:11px;color:#6C837A;line-height:1.6">未选条件：上面两行就是全叠原池（A '+(window.HBA||[]).length+' 码 ／ B '+(window.HBB||[]).length+' 码）。</div>';
+    return;
+  }
+  var tot=Object.keys(has).length;
+  var desc=[];window.HBGP.forEach(function(g){if(g.sel.length)desc.push(g.lb+' '+g.sel.join('+'));});
   var A=(window.HBA||[]).filter(function(x){return has[+x];});
   var B=(window.HBB||[]).filter(function(x){return has[+x];});
-  out.innerHTML='<div style="font-size:10.5px;color:#8AA39A">半波合计 '+tot+' 码（占 '+(tot/49*100).toFixed(0)+'%）</div>'
-    +row('A 全叠（+上期特＋D序）∩ 半波',A,(window.HBA||[]).length)
-    +row('B 全叠＋生肖统计第一 ∩ 半波',B,(window.HBB||[]).length);
+  window.HBRES={A:A,B:B};
+  var row=function(key,lb,arr,base){var n=arr.length;
+    return '<div style="margin-top:9px;padding-top:8px;border-top:1px solid #1B2622">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
+      +'<div style="font-size:11.5px;color:#7CFC00;line-height:1.5">'+lb+'　<b>剩 '+n+' 码</b></div>'
+      +'<button data-c="'+key+'" style="flex:0 0 auto;padding:5px 11px;font-size:11px;border-radius:6px;border:1px solid '+(n?'#2E5A44':'#243029')+';background:#16211D;color:'+(n?'#7CFC00':'#4E625A')+';cursor:pointer;line-height:1">'+(n?'复制':'—')+'</button>'
+      +'</div>'
+      +'<div style="font-size:10.5px;color:#6C837A;margin-top:3px">（'+base+' → '+n+'，砍 '+(base-n)+'）｜<span style="white-space:nowrap">保本 '+(n?((n/47*100).toFixed(1)+'%'):'—')+'</span></div>'
+      +'<div style="margin-top:3px;font-size:12.5px;color:#C9D6D0;line-height:1.9;word-break:normal;overflow-wrap:normal">'+(n?arr.join(' '):'—')+'</div></div>';};
+  out.innerHTML='<div style="font-size:10.5px;color:#8AA39A;line-height:1.6">条件：'+desc.join('　｜　')+'<br>合计 '+tot+' 码（占 '+(tot/49*100).toFixed(0)+'%）</div>'
+    +row('A','A 全叠（+上期特＋D序）',A,(window.HBA||[]).length)
+    +row('B','B 全叠＋生肖统计第一',B,(window.HBB||[]).length);
+  [].forEach.call(out.querySelectorAll('button[data-c]'),function(b){b.addEventListener('click',function(){window.hbCopy(b.getAttribute('data-c'));});});
 };
 function renderFusionPage(){
   const container = document.getElementById('fusionPageContent');
