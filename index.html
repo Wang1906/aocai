@@ -3255,6 +3255,15 @@ window.renderFusionLab=function(C){
   html+='<div style="margin-top:6px;font-size:12px;color:#7CFC00">全叠（+上期特码+D序列）＋生肖统计第一剩余 '+fin4.length+' 码：<span style="color:#C9D6D0;font-weight:normal">'+fin4.join(' ')+'</span></div>';
 html+='</div>';
 
+  /* ===== 四半波叠加：把当期四半波与两个全叠池取交集 ===== */
+  window.HBA=fin2.slice();window.HBB=fin4.slice();
+  html+='<div style="background:#131B19;border:1px solid #1F2B27;border-radius:10px;padding:12px;margin-top:10px">';
+  html+='<div style="font-size:13px;font-weight:bold;color:#7CFC00">🔀 四半波叠加（第 '+(NN+1)+' 期）</div>';
+  html+='<div style="font-size:10.5px;color:#8AA39A;margin-top:4px;line-height:1.55">点选当期 4 个半波（可多选）。A／B 两行分别给出「全叠（+上期特＋D序）」和「全叠（+上期特码+D序列）＋生肖统计第一」叠加半波后的剩余码。</div>';
+  html+='<div id="hbBtns" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>';
+  html+='<div id="hbOut" style="margin-top:8px"></div>';
+  html+='</div>';
+
   /* ===== 真实跟踪：自 358 期起逐期记账，不回溯 ===== */
   const TRK0=2026358;
   const trk=ex=>{const rec=[];let hit=0,rem=0,cur2=0,mx2=0;
@@ -3303,6 +3312,42 @@ html+='</div>';
 
   html+='</div>';
   box.innerHTML=html;
+  var _hb=document.getElementById('hbBtns');
+  if(_hb){
+    _hb.innerHTML=window.HBORD.map(function(k){return '<button data-k="'+k+'" style="flex:0 0 auto;padding:7px 12px;font-size:12px;border-radius:8px;border:1px solid #1B2622;background:#0F1614;color:#8AA39A;cursor:pointer;line-height:1">'+k+' '+window.HBMAP[k].length+'</button>';}).join('');
+    [].forEach.call(_hb.children,function(b){b.addEventListener('click',function(){window.hbToggle(b.getAttribute('data-k'));});});
+  }
+  window.hbRender();
+};
+/* ===== 四半波叠加：全局工具（并集页调用） ===== */
+window.HBMAP=(function(){
+  var M={};
+  try{BOXES.find(function(b){return b.t==='波色单双';}).opts.forEach(function(o){if(!o.all)M[o.n]=o.num.slice();});}catch(e){}
+  if(!M['红双'])M={'红双':[2,8,12,18,24,30,34,40,46],'绿单':[5,11,17,21,27,33,39,43,49],'蓝双':[4,10,14,20,26,36,42,48],'红单':[1,7,13,19,23,29,35,45],'绿双':[6,16,22,28,32,38,44],'蓝单':[3,9,15,25,31,37,41,47]};
+  return M;
+})();
+window.HBORD=['红双','绿双','红单','绿单','蓝双','蓝单'];
+window.HBSEL=[];
+window.HBA=[];window.HBB=[];
+window.hbSet=function(){var s={};(window.HBSEL||[]).forEach(function(k){(window.HBMAP[k]||[]).forEach(function(c){s[c]=1;});});return s;};
+window.hbToggle=function(k){var a=window.HBSEL||(window.HBSEL=[]),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);window.hbRender();};
+window.hbRender=function(){
+  var out=document.getElementById('hbOut');if(!out)return;
+  var sel=window.HBSEL||[],has=window.hbSet(),keys=Object.keys(has);
+  var btns=document.getElementById('hbBtns');
+  if(btns)[].forEach.call(btns.children,function(b){var on=sel.indexOf(b.getAttribute('data-k'))>=0;
+    b.style.background=on?'#1F3A2C':'#0F1614';b.style.borderColor=on?'#7CFC00':'#1B2622';b.style.color=on?'#7CFC00':'#8AA39A';});
+  if(!sel.length){out.innerHTML='<div style="font-size:11px;color:#6C837A;line-height:1.6">未选半波：上面两行就是全叠原池（A '+(window.HBA||[]).length+' 码 ／ B '+(window.HBB||[]).length+' 码）。</div>';return;}
+  var tot=keys.length;
+  var row=function(lb,arr,base){var n=arr.length;
+    return '<div style="margin-top:8px"><div style="font-size:11.5px;color:#7CFC00">'+lb+'　<b>剩 '+n+' 码</b>'
+      +'<span style="color:#6C837A;font-weight:normal;font-size:10.5px">（'+base+' → '+n+'，砍 '+(base-n)+'）｜<span style="white-space:nowrap">保本 '+(n/47*100).toFixed(1)+'%</span></span></div>'
+      +'<div style="margin-top:2px;font-size:12px;color:#C9D6D0;line-height:1.75;word-break:break-all">'+(n?arr.join(' '):'—')+'</div></div>';};
+  var A=(window.HBA||[]).filter(function(x){return has[+x];});
+  var B=(window.HBB||[]).filter(function(x){return has[+x];});
+  out.innerHTML='<div style="font-size:10.5px;color:#8AA39A">半波合计 '+tot+' 码（占 '+(tot/49*100).toFixed(0)+'%）</div>'
+    +row('A 全叠（+上期特＋D序）∩ 半波',A,(window.HBA||[]).length)
+    +row('B 全叠＋生肖统计第一 ∩ 半波',B,(window.HBB||[]).length);
 };
 function renderFusionPage(){
   const container = document.getElementById('fusionPageContent');
