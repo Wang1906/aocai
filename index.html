@@ -1142,31 +1142,6 @@ window.addEventListener('load', ()=>{
     <div id="tmToast"></div>
   </section>
 
-  <!-- ===== 视图：杀码助手 ===== -->
-  <section class="view" id="view-sm">
-    <div class="tm-tip">杀码助手：点选要杀掉的条件（可多选跨类），自动合并杀掉所有号码，显示剩余号码，点复制一键复制。</div>
-    <div class="tm-bar">
-      <div class="tm-label">剩余号码：<b style="color:var(--amber)" id="smCount">0</b> 个（共杀 <b style="color:#e74c3c" id="smKillCount">0</b> 个）</div>
-      <div style="margin:8px 0;padding:8px;background:#111;border-radius:8px">
-<input id="smManual" type="text" placeholder="输入保留的号码（不杀的），如 03-07-15-20-33 或 03,07,15,20,33；留空=保留全部" style="width:100%;padding:8px;background:#222;color:#fff;border:1px solid #555;border-radius:6px;box-sizing:border-box;font-size:14px" oninput="smParseManual()">
-<div id="smManualInfo" style="font-size:12px;color:#888;margin-top:4px"></div>
-</div>
-      <div class="tm-balls" id="smBalls"><span class="muted">未选择任何杀号条件</span></div>
-      <div class="tm-actions">
-        <div class="tm-act" id="smRst">重置杀号</div>
-        <div class="tm-act on" id="smCopy">复制剩余</div>
-        <div class="tm-act" id="smKillCopy" style="background:#e74c3c">复制已杀</div>
-      </div>
-    </div>
-    <div id="smBzBar" style="margin:8px 0;padding:8px;background:#111;border-radius:8px">
-<span style="font-weight:700;color:#ffd700">必中命中（<span id="smBzCount">0</span>个）</span>
-<span style="font-size:12px;color:#888;margin-left:8px">选中号码中无必中表号码</span>
-<div style="font-weight:700;color:#ffd700;font-size:13px;margin-top:8px">2026-11月 必中特码表（剩余号码中有金色框=必中表号码）</div>
-<div id="smBzList" style="margin-top:4px"></div>
-</div>
-    <div id="smList"></div>
-    <div id="smToast"></div>
-  </section>
 </main>
 </div>
 <nav>
@@ -1179,9 +1154,6 @@ window.addEventListener('load', ()=>{
     </div>
     <div class="nav-item" data-v="lib">
       <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="9" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/></svg>公式库
-    </div>
-    <div class="nav-item" data-v="sm">
-      <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>杀码
     </div>
     <div class="nav-item" data-v="bt">
       <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8l8 8M16 8l-8 8"/></svg>回测
@@ -3894,7 +3866,6 @@ function switchView(v){
   if(v==='draw')renderDrawHistory();
   if(v==='trend'){renderTrend();if(window.renderHbTrend)renderHbTrend();}
   if(v==='tm')renderTM();
-  if(v==='sm')renderSM();
   if(v==='fusion'){renderFusionPage();}
 }
 function go(v){
@@ -4435,98 +4406,6 @@ function renderVote(){
   renderFire();
   renderZodVote();
 }
-/* ===== 杀码助手 ===== */
-let smSel=[];
-const SBOXES=BOXES.filter(b=>b.t!=='余七'&&b.t!=='余六'&&b.t!=='其他');
-let smKeepSet=new Set();
-function smParseManual(){
-  const v=document.getElementById('smManual').value.trim();
-  smKeepSet.clear();
-  if(v){
-    v.split(/[,，、~\s\-]+/).forEach(part=>{
-      let n=parseInt(part);
-      if(!isNaN(n)&&n>=1&&n<=49)smKeepSet.add(n);
-    });
-  }
-  document.getElementById('smManualInfo').textContent=smKeepSet.size?('保留 '+smKeepSet.size+' 个号: '+[...smKeepSet].sort((a,b)=>a-b).map(n=>String(n).padStart(2,'0')).join(' ')):'未输入=保留全部49个';
-  smResult();
-}
-function smKillSet(){
-  const s=new Set();
-  smSel.forEach(s2=>SBOXES[s2.bi].opts[s2.oi].num.forEach(n=>s.add(n)));
-  return s;
-}
-
-function smRenderBz(){
-  var el=document.getElementById('smBzList');
-  if(!el)return;
-  var html='';
-  for(var xz in BZ_TABLE){
-    var nums=BZ_TABLE[xz];
-    html+='<div style="font-size:12px;margin:2px 0"><b style="color:#ffd700">'+xz+'</b>: '+nums.map(function(n){return String(n).padStart(2,'0')}).join(',')+'</div>';
-  }
-  el.innerHTML=html;
-}
-
-function renderSM(){
-  document.getElementById('smList').innerHTML=SBOXES.map((b,bi)=>{
-    return '<div class="tm-row"><div class="tm-title">'+b.t+'</div><div class="tm-opts">'
-      +b.opts.map((o,oi)=>{
-        const on=smSel.some(s=>s.bi===bi&&s.oi===oi);
-        return '<div class="tm-opt'+(on?' on':'')+'" data-b="'+bi+'" data-o="'+oi+'"'+(o.all?' data-all="1" style="border-color:#e74c3c;color:#e74c3c;font-weight:700"':'')+'>'+o.n+'</div>';
-      }).join('')+'</div></div>';
-  }).join('');
-  smResult();
-  smRenderBz();
-}
-function smResult(){
-  const ks=smKillSet();
-  const remain=[];
-  for(let n=1;n<=49;n++){
-    if(smKeepSet.size && !smKeepSet.has(n)) continue;
-    if(ks.has(n)) continue;
-    remain.push(n);
-  }
-  document.getElementById('smCount').textContent=remain.length;
-  document.getElementById('smKillCount').textContent=ks.size;
-  var bzHit=remain.filter(function(n){return BZ_SET.has(n)});
-  document.getElementById('smBzCount').textContent=bzHit.length;
-  document.getElementById('smBzBar').querySelector('span.muted,span[style*="color:#888"]').textContent=bzHit.length?('剩余号码中有 '+bzHit.length+' 个必中表号码'):'剩余号码中无必中表号码';
-  document.getElementById('smBalls').innerHTML=remain.map(n=>'<span class="ball '+waveOf(n)+'"'+(typeof BZ_SET!=='undefined'&&BZ_SET.has(n)?' style="outline:2px solid #ffd700;box-shadow:0 0 6px #ffd700" title="必中表"':'')+'>'+String(n).padStart(2,'0')+'</span>').join('')||'<span class="muted">全部杀完了</span>';
-}
-function smToast(msg){
-  const el=document.getElementById('smToast');
-  el.textContent=msg;el.style.display='block';
-  setTimeout(()=>{el.style.display='none'},1200);
-}
-document.getElementById('smList').addEventListener('click',e=>{
-  const o=e.target.closest('.tm-opt');if(!o)return;
-  const bi=+o.dataset.b,oi=+o.dataset.o;
-  if(o.dataset.all){
-    const cnt=SBOXES[bi].opts.length-1;
-    const allOn=smSel.filter(s=>s.bi===bi).length===cnt;
-    smSel=smSel.filter(s=>s.bi!==bi);
-    if(!allOn){for(let i=0;i<cnt;i++)smSel.push({bi,oi:i});}
-    renderSM();return;
-  }
-  const idx=smSel.findIndex(s=>s.bi===bi&&s.oi===oi);
-  if(idx>=0)smSel.splice(idx,1);else smSel.push({bi,oi});
-  o.classList.toggle('on',smSel.some(s=>s.bi===bi&&s.oi===oi));
-  smResult();
-});
-document.getElementById('smRst').addEventListener('click',()=>{smSel=[];renderSM();});
-document.getElementById('smCopy').addEventListener('click',()=>{
-  const ks=smKillSet();const remain=[];for(let n=1;n<=49;n++)if(!ks.has(n))remain.push(n);
-  if(!remain.length){smToast('没有剩余号码');return;}
-  const txt=remain.map(n=>String(n).padStart(2,'0')).join('-');
-  navigator.clipboard.writeText(txt).then(()=>smToast('已复制：'+txt)).catch(()=>smToast('复制失败'));
-});
-document.getElementById('smKillCopy').addEventListener('click',()=>{
-  const ks=[...smKillSet()].sort((a,b)=>a-b);
-  if(!ks.length){smToast('没有已杀号码');return;}
-  const txt=ks.map(n=>String(n).padStart(2,'0')).join('-');
-  navigator.clipboard.writeText(txt).then(()=>smToast('已复制：'+txt)).catch(()=>smToast('复制失败'));
-});
 /* ===== 事件 ===== */
 document.getElementById('typeChips').addEventListener('click',e=>{
   const c=e.target.closest('.chip');if(!c)return;
