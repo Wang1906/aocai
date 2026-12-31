@@ -1560,8 +1560,8 @@ const WXO={0:'金',1:'木',2:'水',3:'火',4:'土'};
 const WXK={'金':'木','木':'土','水':'火','火':'金','土':'水'};
 const CHONG={0:6,6:0,5:11,11:5,4:10,10:4,3:9,9:3,2:8,8:2,1:7,7:1};
 const BRO={1:9,9:1,2:8,8:2,3:7,7:3,4:6,6:4,5:0,0:5};
-const recs=DRAW.map(s=>{const[a,b]=s.split(':');return{p:+a,ns:b.split(',').map(Number)}});
-const N=recs.length;window.recs=recs;
+let recs=DRAW.map(s=>{const[a,b]=s.split(':');return{p:+a,ns:b.split(',').map(Number)}});
+let N=recs.length;window.recs=recs;
 const tema=i=>recs[i].ns[6];
 /* ===== 年度口径：跨年样本自动重置 ===== */
 const Y0=(function(){const y=Math.floor(recs[N-1].p/1000);for(let i=0;i<N;i++){if(Math.floor(recs[i].p/1000)===y)return i;}return 0;})();
@@ -2537,6 +2537,40 @@ function backtest(f){
   const hit50=seq.filter(Boolean).length;
   const _r={rate:tot?hit/tot*100:0,hit,tot,cur,curKind,max,last,hit50};BT_CACHE.set(f.id,_r);return _r;
 }
+/* ===== 2020 至今（全历史）命中统计 =====
+   公式 fn / poolPred 都读全局 recs、N，这里临时把数据源切到 HS（2020 第130期→2026 第365期）算完还原。
+   起算 2020 第131期（需要上期数据），分母即 2020-2026 可算的全部期数。 */
+const BA_CACHE=new Map();
+function withAllHistory(fn){
+  const r0=recs,n0=N;
+  try{recs=HS;N=HS.length;return fn();}
+  finally{recs=r0;N=n0;}
+}
+function backtestAll(f){
+  if(!f||!f.id)return{hit:0,tot:0,rate:0};
+  const k='F:'+f.id;if(BA_CACHE.has(k))return BA_CACHE.get(k);
+  const r=withAllHistory(()=>{let hit=0,tot=0;
+    for(let i=1;i<N;i++){
+      let ok=null;
+      try{ok=f.fn(i).hit(tema(i));}catch(e){ok=null;}
+      if(ok===null)continue;
+      tot++;if(ok)hit++;
+    }
+    return{hit,tot,rate:tot?hit/tot*100:0};});
+  BA_CACHE.set(k,r);return r;
+}
+function poolAll(e,type,key){
+  const k='PA:'+key;if(BA_CACHE.has(k))return BA_CACHE.get(k);
+  const r=withAllHistory(()=>{let hit=0,tot=0;
+    for(let i=1;i<N;i++){
+      let ok=null;
+      try{ok=poolPred(e,type,i).hit(tema(i));}catch(err){ok=null;}
+      if(ok===null)continue;
+      tot++;if(ok)hit++;
+    }
+    return{hit,tot,rate:tot?hit/tot*100:0};});
+  BA_CACHE.set(k,r);return r;
+}
 function streakLabel(st){return st.curKind?'连中'+st.cur:'连错'+st.cur;}
 /* ===== 渲染 ===== */
 let TYPE='xiao';
@@ -2628,28 +2662,35 @@ function renderHome(){
   const sel=FORMULAS.filter(f=>normType(f.type)===t&&!HIDDEN_TYPES.includes(f.type));
   const pool=(t==='ma')?MA_POOL:(POOLS[pk][t]||[]);
   const items=[];
-  sel.forEach(f=>items.push({k:'s',f,rate:backtest(f).rate}));
-  pool.forEach((e,ix)=>items.push({k:'p',e,ix,rate:(t==='ma'?maRate50(e):poolRate(e,pk))}));
-  items.sort((a,b)=>b.rate-a.rate||(a.k==='p'?-1:1));
+  sel.forEach(f=>{const st=backtest(f),al=backtestAll(f);items.push({k:'s',f,rate:st.rate,sortRate:al.tot>0?al.rate:st.rate});});
+  pool.forEach((e,ix)=>{const r=(t==='ma'?maRate50(e):poolRate(e,pk)),al=poolAll(e,t,pk+'|'+t+'|'+ix);items.push({k:'p',e,ix,rate:r,sortRate:al.tot>0?al.rate:r});});
+  items.sort((a,b)=>b.sortRate-a.sortRate||(a.k==='p'?-1:1));
   const base=(listPage-1)*PAGE_SIZE;
   const page=items.slice(base,base+PAGE_SIZE);
   const h=page.map(it=>{
     if(it.k==='s'){
-      const f=it.f;const st=backtest(f);const p=f.fn(N);
+      const f=it.f;const st=backtest(f);const p=f.fn(N);const al=backtestAll(f);
       const badge=st.curKind?'<span class="badge g">'+streakLabel(st)+'</span>':'<span class="badge r">'+streakLabel(st)+'</span>';
       return '<div class="frow" data-id="'+f.id+'">'
         +'<div class="fname"><div class="n">'+f.name+'</div><div class="d">'+f.desc+'</div></div>'
         +'<div class="fpred"><div class="v">'+fmtVal(p)+'</div><div class="l">'+typeName(t)+'预测</div></div>'
-        +'<div class="fstat"><div class="rate">'+st.rate.toFixed(1)+'%</div>'
-        +'<div class="badges"><span class="badge g">'+st.hit+'/'+st.tot+'</span>'+badge+'</div></div></div>';
+        +(al.tot>0
+          ? '<div class="fstat"><div class="rate"><i style="font-style:normal;font-size:9px;color:var(--tx2);margin-right:3px">2020起</i>'+al.hit+'/'+al.tot+'</div>'
+            +'<div class="badges"><span class="badge g">本年 '+st.rate.toFixed(1)+'%</span>'+badge+'</div></div></div>'
+          : '<div class="fstat"><div class="rate">'+st.rate.toFixed(1)+'%</div>'
+            +'<div class="badges"><span class="badge g">'+st.hit+'/'+st.tot+'</span>'+badge+'</div></div></div>');
     }
-    const e=it.e;const p=poolPred(e,t,N);const r=it.rate;
+    const e=it.e;const p=poolPred(e,t,N);const r=it.rate;const al=poolAll(e,t,pk+'|'+t+'|'+it.ix);
     const desc=(t==='ma')?('实时·近50期 '+maRate50(e)+'% ｜ 全历史 '+r+'%'):(pk==='A'?'全历史1-'+N+'期达标 '+r+'%':'近50期('+(N-49)+'-'+N+')达标 '+r+'%');
+    const curTxt=(t==='ma'||pk==='B')?('近50 '+(t==='ma'?maRate50(e):r)+'%'):('本年 '+r+'%');
     return '<div class="frow" data-id="'+poolId(pk,t,it.ix)+'">'
       +'<div class="fname"><div class="n">'+poolTag(e)+poolExpr(e)+'</div><div class="d">挖掘·'+desc+'</div></div>'
       +'<div class="fpred"><div class="v">'+p.show+'</div><div class="l">'+typeName(t)+'预测</div></div>'
-      +'<div class="fstat"><div class="rate">'+(t==='ma'?maRate50(e)+'%':r+'%')+'</div>'
-      +'<div class="badges"><span class="badge g">'+((t==='ma')?(e.__h50+'/'+e.__n50):(e.hit+'/'+(e.tot||POOL_TOT[pk])))+'</span></div></div></div>';
+      +(al.tot>0
+        ? '<div class="fstat"><div class="rate"><i style="font-style:normal;font-size:9px;color:var(--tx2);margin-right:3px">2020起</i>'+al.hit+'/'+al.tot+'</div>'
+          +'<div class="badges"><span class="badge g">'+curTxt+'</span></div></div></div>'
+        : '<div class="fstat"><div class="rate">'+(t==='ma'?maRate50(e)+'%':r+'%')+'</div>'
+          +'<div class="badges"><span class="badge g">'+((t==='ma')?(e.__h50+'/'+e.__n50):(e.hit+'/'+(e.tot||POOL_TOT[pk])))+'</span></div></div></div>');
   }).join('');
   document.getElementById('homeList').innerHTML=h;
   const _m=document.getElementById('homeMore');
