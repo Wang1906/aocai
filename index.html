@@ -2664,7 +2664,7 @@ function renderHome(){
   const items=[];
   sel.forEach(f=>{const st=backtest(f),al=backtestAll(f);items.push({k:'s',f,rate:st.rate,sortRate:al.tot>0?al.rate:st.rate});});
   pool.forEach((e,ix)=>{const r=(t==='ma'?maRate50(e):poolRate(e,pk)),al=poolAll(e,t,pk+'|'+t+'|'+ix);items.push({k:'p',e,ix,rate:r,sortRate:al.tot>0?al.rate:r});});
-  items.sort((a,b)=>b.sortRate-a.sortRate||(a.k==='p'?-1:1));
+  items.sort((a,b)=>b.rate-a.rate||(a.k==='p'?-1:1));
   const base=(listPage-1)*PAGE_SIZE;
   const page=items.slice(base,base+PAGE_SIZE);
   const h=page.map(it=>{
@@ -2675,8 +2675,9 @@ function renderHome(){
         +'<div class="fname"><div class="n">'+f.name+'</div><div class="d">'+f.desc+'</div></div>'
         +'<div class="fpred"><div class="v">'+fmtVal(p)+'</div><div class="l">'+typeName(t)+'预测</div></div>'
         +(al.tot>0
-          ? '<div class="fstat"><div class="rate"><i style="font-style:normal;font-size:9px;color:var(--tx2);margin-right:3px">2020起</i>'+al.hit+'/'+al.tot+'</div>'
-            +'<div class="badges"><span class="badge g">本年 '+st.rate.toFixed(1)+'%</span>'+badge+'</div></div></div>'
+          ? '<div class="fstat"><div class="rate">'+al.hit+'/'+al.tot+'</div>'
+            +'<div class="badges"><span class="badge g">本年 '+st.rate.toFixed(1)+'%</span><span class="badge">'+st.hit+'/'+st.tot+'</span></div>'
+            +'<div class="badges">'+badge+'</div></div></div>'
           : '<div class="fstat"><div class="rate">'+st.rate.toFixed(1)+'%</div>'
             +'<div class="badges"><span class="badge g">'+st.hit+'/'+st.tot+'</span>'+badge+'</div></div></div>');
     }
@@ -2687,8 +2688,8 @@ function renderHome(){
       +'<div class="fname"><div class="n">'+poolTag(e)+poolExpr(e)+'</div><div class="d">挖掘·'+desc+'</div></div>'
       +'<div class="fpred"><div class="v">'+p.show+'</div><div class="l">'+typeName(t)+'预测</div></div>'
       +(al.tot>0
-        ? '<div class="fstat"><div class="rate"><i style="font-style:normal;font-size:9px;color:var(--tx2);margin-right:3px">2020起</i>'+al.hit+'/'+al.tot+'</div>'
-          +'<div class="badges"><span class="badge g">'+curTxt+'</span></div></div></div>'
+        ? '<div class="fstat"><div class="rate">'+al.hit+'/'+al.tot+'</div>'
+          +'<div class="badges"><span class="badge g">'+curTxt+'</span><span class="badge">'+((t==='ma')?(e.__h50+'/'+e.__n50):(e.hit+'/'+(e.tot||POOL_TOT[pk])))+'</span></div></div></div>'
         : '<div class="fstat"><div class="rate">'+(t==='ma'?maRate50(e)+'%':r+'%')+'</div>'
           +'<div class="badges"><span class="badge g">'+((t==='ma')?(e.__h50+'/'+e.__n50):(e.hit+'/'+(e.tot||POOL_TOT[pk])))+'</span></div></div></div>');
   }).join('');
