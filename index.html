@@ -1545,9 +1545,10 @@ const DRAW = [
   "2026362:11,22,8,42,3,16,49",
   "2026363:37,40,46,25,1,9,7",
   "2026364:25,41,14,45,5,17,42",
-  "2026365:38,7,35,19,42,36,41"
+  "2026365:38,7,35,19,42,36,41",
+  "2027001:19,34,39,27,13,28,43"
 ];
-const DRAW_UPDATE={issue:2026365,time:'2026-12-31 21:32',src:'macaujc2 开奖接口'};
+const DRAW_UPDATE={issue:2027001,time:'2027-01-01 21:32',src:'macaujc2 开奖接口'};
 /* ===== 工具函数 ===== */
 const T=(function(){const p=+DRAW[DRAW.length-1].split(':')[0],t=zodTabOf(p),o={};t.forEach((z,i)=>o[i]=z);return o;})();/* 序号→生肖名，随农历年自动切换 */
 const ZMAP = {};[1,13,25,37,49].forEach(n=>ZMAP[n]=0);[2,14,26,38].forEach(n=>ZMAP[n]=1);
